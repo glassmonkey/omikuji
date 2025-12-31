@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useFortune } from "@/hooks/useOmikuji";
 
 type FortuneLevel = "大吉" | "中吉" | "吉" | "凶" | "大凶";
 
@@ -47,13 +48,27 @@ const fortunes: Record<FortuneLevel, { message: string; color: string; bgColor: 
 
 interface ResultClientProps {
   uuid: string;
-  serverFortune: FortuneResult;
+  serverFortune: FortuneResult | null;
 }
 
 export default function ResultClient({ uuid, serverFortune }: ResultClientProps) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
-  const fortune = serverFortune;
+  
+  // カスタムフックで運勢結果を取得（CSR結果を優先、なければクライアント側で計算）
+  const { fortune, isLoading } = useFortune(uuid, serverFortune);
+
+  // 結果がまだ取得できていない場合はローディング表示
+  if (!fortune || isLoading) {
+    return (
+      <main className="min-h-screen p-4 md:p-8 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4 animate-sway">⛩️</div>
+          <p className="text-xl font-bold text-gray-700">運勢を確認中...</p>
+        </div>
+      </main>
+    );
+  }
 
   const processFortuneResult = (
     level: string
@@ -63,6 +78,8 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
   };
 
   const copyUrl = async () => {
+    // client=1パラメータを含まないクリーンなURLを生成
+    // シェアされたURLから直接アクセスする人はSSRで結果を取得する
     const url = `${window.location.origin}/result/${uuid}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -73,11 +90,13 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
     }
   };
 
-  const shareTwitter = () => {
+  const shareX = () => {
+    // client=1パラメータを含まないクリーンなURLを生成
+    // シェアされたURLから直接アクセスする人はSSRで結果を取得する
     const url = `${window.location.origin}/result/${uuid}`;
     const text = `UUID おみくじで総合運 ${fortune.overall_level} でした！`;
     window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
+      `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
       "_blank"
     );
   };
@@ -187,7 +206,7 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
                   {copied ? "✓ コピーしました" : "🔗 URLをコピー"}
                 </button>
                 <button
-                  onClick={shareTwitter}
+                  onClick={shareX}
                   className="flex-1 min-w-[140px] max-w-xs text-white py-3 px-4 rounded-lg font-bold transition-all text-sm shadow-md hover:shadow-lg"
                   style={{
                     background: 'linear-gradient(135deg, #000000 0%, #1a1a1a 100%)',

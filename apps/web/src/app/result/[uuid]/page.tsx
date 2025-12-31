@@ -9,7 +9,7 @@ type Props = {
 };
 
 // 動的メタデータの生成（OGP/SEO対応）
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { uuid } = params;
   
   // UUIDが有効かどうかをチェック
@@ -17,6 +17,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: "無効なUUID - UUID おみくじ",
       description: "UUIDで運勢を占うジョークサイト",
+    };
+  }
+
+  // client=1の場合はデフォルトのメタデータを返す
+  // クライアント側で計算済みなのでサーバー側の計算をスキップ
+  const isClientRendered = searchParams.client === "1";
+  if (isClientRendered) {
+    return {
+      title: "UUID おみくじの結果",
+      description: "あなたのUUIDの運勢を確認中...",
     };
   }
 
@@ -59,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ResultPage({ params }: Props) {
+export default async function ResultPage({ params, searchParams }: Props) {
   const { uuid } = params;
 
   // UUIDの検証
@@ -67,9 +77,15 @@ export default async function ResultPage({ params }: Props) {
     notFound();
   }
 
+  // client=1パラメータの確認
+  const isClientRendered = searchParams.client === "1";
+
+  // クライアント側で計算済みの場合はサーバー側の計算をスキップ
+  if (isClientRendered) {
+    return <ResultClient uuid={uuid} serverFortune={null} />;
+  }
+
   // 直接アクセスの場合: サーバーサイドで運勢を計算（SSR）
-  // トップページからの遷移の場合: クライアント側で計算（CSR）
-  // → クライアント側で判定して処理を分ける
   const fortune = await calculateFortune(uuid);
 
   return <ResultClient uuid={uuid} serverFortune={fortune} />;
