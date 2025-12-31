@@ -1,11 +1,8 @@
 import { ImageResponse } from "@vercel/og";
 import { NextRequest } from "next/server";
+import { calculateFortune } from "@/lib/fortune-server";
 
-export const runtime = "edge";
-
-// Edge Runtime用のWASMモジュールをインポート
-// @ts-expect-error - Edge Runtime用のWASMモジュール
-import initWasm, { calculate_fortune } from "@/lib/wasm-edge";
+export const runtime = "nodejs";
 
 // OG画像のサイズ
 const OG_WIDTH = 1200;
@@ -40,32 +37,12 @@ const fortuneStyles: Record<
   },
 };
 
-// WASMモジュールの初期化フラグ
-let wasmInitialized = false;
-
-/**
- * WASMモジュールを初期化（Edge Runtime用）
- */
-async function ensureWasmInitialized(request: NextRequest) {
-  if (!wasmInitialized) {
-    // Edge Runtimeでは、リクエストヘッダーからベースURLを取得
-    const url = new URL(request.url);
-    const baseUrl = `${url.protocol}//${url.host}`;
-    const wasmUrl = `${baseUrl}/wasm/uuid_omikuji_wasm_bg.wasm`;
-    
-    await initWasm(wasmUrl);
-    wasmInitialized = true;
-  }
-}
-
 /**
  * UUIDから運勢レベルを計算（WASMを使用）
  */
-async function calculateFortuneLevel(uuid: string, request: NextRequest): Promise<FortuneLevel> {
+async function calculateFortuneLevel(uuid: string): Promise<FortuneLevel> {
   try {
-    await ensureWasmInitialized(request);
-    
-    const result = calculate_fortune(uuid);
+    const result = await calculateFortune(uuid);
     
     if (!result || typeof result.overall_level !== 'string') {
       throw new Error("Invalid fortune result");
@@ -86,7 +63,7 @@ type RouteParams = {
 };
 
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: RouteParams
 ) {
   try {
@@ -104,7 +81,7 @@ export async function GET(
     }
 
     // 運勢を計算（WASMを使用）
-    const fortuneLevel = await calculateFortuneLevel(uuid, request);
+    const fortuneLevel = await calculateFortuneLevel(uuid);
     const style = fortuneStyles[fortuneLevel];
 
     return new ImageResponse(
