@@ -4,6 +4,18 @@
   "description": "UUID processing and fortune calculation with WebAssembly",
   "main": "./pkg/uuid_omikuji_wasm.js",
   "types": "./pkg/uuid_omikuji_wasm.d.ts",
+  "exports": {
+    ".": {
+      "import": "./pkg/uuid_omikuji_wasm.js",
+      "require": "./pkg-node/uuid_omikuji_wasm.js",
+      "types": "./pkg/uuid_omikuji_wasm.d.ts"
+    },
+    "./node": {
+      "import": "./pkg-node/uuid_omikuji_wasm.js",
+      "require": "./pkg-node/uuid_omikuji_wasm.js",
+      "types": "./pkg-node/uuid_omikuji_wasm.d.ts"
+    }
+  },
   "files": [
     "pkg",
     "pkg-node"

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useFortune } from "@/hooks/useOmikuji";
 
 type FortuneLevel = "大吉" | "中吉" | "吉" | "凶" | "大凶";
@@ -111,9 +112,11 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8 relative">
           <div className="text-6xl md:text-7xl mb-4 animate-sway">⛩️</div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-shadow-japanese" style={{ color: '#C62828' }}>
-            UUID おみくじ
-          </h1>
+          <Link href="/">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-shadow-japanese hover:opacity-80 transition-opacity cursor-pointer" style={{ color: '#C62828' }}>
+              UUID おみくじ
+            </h1>
+          </Link>
           <div className="inline-block bg-white/80 backdrop-blur-sm rounded-lg px-6 py-3 shadow-md mb-2">
             <p className="text-gray-700 font-medium">
               あなたのUUIDで今日の運勢を占います
@@ -125,6 +128,20 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
         </div>
 
         <div className="space-y-6 animate-fade-in">
+            {/* 新しいおみくじを引くボタン */}
+            <div className="text-center">
+              <button
+                onClick={generateNewFortune}
+                className="bg-white/90 border-4 py-4 px-8 rounded-xl font-bold hover:bg-white transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
+                style={{ 
+                  color: '#C62828',
+                  borderColor: '#D2691E'
+                }}
+              >
+                🎲 もう一度御神籤を引く
+              </button>
+            </div>
+
             {/* 総合運 - 御神籤風 */}
             <div className="bg-white/95 backdrop-blur rounded-xl shadow-2xl p-8 border-4 paper-shadow" style={{ borderColor: '#D2691E' }}>
               <div className="text-center">
@@ -216,20 +233,6 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
                   X でシェア
                 </button>
               </div>
-            </div>
-
-            {/* 新しいおみくじを引くボタン */}
-            <div className="text-center">
-              <button
-                onClick={generateNewFortune}
-                className="bg-white/90 border-4 py-4 px-8 rounded-xl font-bold hover:bg-white transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
-                style={{ 
-                  color: '#C62828',
-                  borderColor: '#D2691E'
-                }}
-              >
-                🎲 もう一度御神籤を引く
-              </button>
             </div>
           </div>
 

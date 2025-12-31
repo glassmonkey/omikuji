@@ -24,20 +24,37 @@ let wasmInitialized = false;
 
 /**
  * Edge Runtime環境でWASMモジュールを初期化
+ * @param baseUrl - リクエストのベースURL（Edge Runtimeでは必須）
  */
-async function initWasmEdge() {
+async function initWasmEdge(baseUrl: string = "http://localhost:3000") {
   if (wasmInitialized) {
     return;
   }
 
   try {
-    // Edge Runtimeでは /wasm/uuid_omikuji_wasm_bg.wasm として公開されている
-    const wasmPath = "/wasm/uuid_omikuji_wasm_bg.wasm";
-    await initWasmModule(wasmPath);
+    // Edge Runtimeでは絶対URLが必要
+    // ベースURLから絶対URLを構築
+    const wasmUrl = new URL("/wasm/uuid_omikuji_wasm_bg.wasm", baseUrl).toString();
+    
+    // Edge Runtimeでは、fetchで取得したResponseを直接arrayBuffer()で読み込む必要がある
+    // WebAssembly.instantiateStreamingが動作しない可能性があるため
+    const response = await fetch(wasmUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch WASM: ${response.status} ${response.statusText}`);
+    }
+    
+    // ResponseをarrayBuffer()で読み込んでから初期化
+    // これにより、WebAssembly.instantiateStreamingのエラーを回避
+    const wasmBytes = await response.arrayBuffer();
+    await initWasmModule(wasmBytes);
+    
     wasmInitialized = true;
     console.log("WASM module initialized on Edge Runtime");
   } catch (error) {
     console.error("Failed to initialize WASM on Edge Runtime:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    console.error("WASM initialization error details:", { errorMessage, errorStack });
     throw error;
   }
 }
@@ -53,15 +70,17 @@ export function isValidUuid(uuid: string): boolean {
 
 /**
  * UUIDから運勢を計算（WASMを使用）
+ * @param uuid - UUID文字列
+ * @param baseUrl - リクエストのベースURL（Edge Runtimeでは必須）
  */
-export async function calculateFortune(uuid: string): Promise<FortuneResult> {
+export async function calculateFortune(uuid: string, baseUrl?: string): Promise<FortuneResult> {
   if (!isValidUuid(uuid)) {
     throw new Error("Invalid UUID format");
   }
 
   try {
     // WASMモジュールを初期化
-    await initWasmEdge();
+    await initWasmEdge(baseUrl);
 
     // WASMの関数を呼び出して運勢を計算
     const result = calculate_fortune(uuid);
@@ -69,7 +88,10 @@ export async function calculateFortune(uuid: string): Promise<FortuneResult> {
     return result as FortuneResult;
   } catch (error) {
     console.error("Failed to calculate fortune with WASM:", error);
-    throw new Error("Failed to calculate fortune");
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    console.error("Error details:", { errorMessage, errorStack });
+    throw new Error(`Failed to calculate fortune: ${errorMessage}`);
   }
 }
 

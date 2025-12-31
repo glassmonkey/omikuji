@@ -40,9 +40,9 @@ const fortuneStyles: Record<
 /**
  * UUIDから運勢レベルを計算（WASMを使用）
  */
-async function calculateFortuneLevel(uuid: string): Promise<FortuneLevel> {
+async function calculateFortuneLevel(uuid: string, baseUrl?: string): Promise<FortuneLevel> {
   try {
-    const result = await calculateFortune(uuid);
+    const result = await calculateFortune(uuid, baseUrl);
     
     if (!result || typeof result.overall_level !== 'string') {
       throw new Error("Invalid fortune result");
@@ -63,7 +63,7 @@ type RouteParams = {
 };
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: RouteParams
 ) {
   try {
@@ -80,8 +80,11 @@ export async function GET(
       return new Response("Invalid UUID format", { status: 400 });
     }
 
+    // Edge Runtimeでは絶対URLが必要なため、リクエストのURLからベースURLを取得
+    const baseUrl = new URL(request.url).origin;
+
     // 運勢を計算（WASMを使用）
-    const fortuneLevel = await calculateFortuneLevel(uuid);
+    const fortuneLevel = await calculateFortuneLevel(uuid, baseUrl);
     const style = fortuneStyles[fortuneLevel];
 
     return new ImageResponse(
@@ -200,7 +203,10 @@ export async function GET(
     );
   } catch (error) {
     console.error("Failed to generate OG image:", error);
-    return new Response("Failed to generate image", { status: 500 });
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    console.error("OG image generation error details:", { errorMessage, errorStack });
+    return new Response(`Failed to generate image: ${errorMessage}`, { status: 500 });
   }
 }
 

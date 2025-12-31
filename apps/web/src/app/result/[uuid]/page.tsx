@@ -23,7 +23,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // サーバーサイドで運勢を計算（WASM使用）
   // OGPとメタデータ生成のために必要
   // client=1パラメータがあってもOGPのために計算は実行
-  const fortune = await calculateFortune(uuid);
+  const fortune = calculateFortune(uuid);
 
   // ベースURLの生成（本番環境と開発環境を適切に処理）
   // 優先順位: NEXT_PUBLIC_BASE_URL > VERCEL_PROJECT_PRODUCTION_URL > VERCEL_URL > localhost
@@ -93,7 +93,7 @@ export default async function ResultPage({ params, searchParams }: Props) {
   }
 
   // 直接アクセスの場合: サーバーサイドで運勢を計算（SSR）
-  const fortune = await calculateFortune(uuid);
+  const fortune = calculateFortune(uuid);
 
   return <ResultClient uuid={uuid} serverFortune={fortune} />;
 }

@@ -12,8 +12,11 @@ const nextConfig = {
       // Node.js Runtimeでのみ外部依存として扱う
       if (nextRuntime !== 'edge') {
         config.externals = config.externals || [];
+        // uuid-omikuji-wasm とそのサブパスを外部依存として扱う
+        // これにより、node_modules から直接読み込まれ、__dirname が正しく解決される
         config.externals.push({
           'uuid-omikuji-wasm': 'commonjs uuid-omikuji-wasm',
+          'uuid-omikuji-wasm/node': 'commonjs uuid-omikuji-wasm/node',
         });
       }
       // Edge RuntimeではWASMパッケージをバンドルに含める
