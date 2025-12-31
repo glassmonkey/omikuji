@@ -1,14 +1,54 @@
 # UUID Omikuji WASM
 
-UUID処理と運勢計算をWebAssemblyで実装したパッケージです。
+UUID処理と運勢計算をWebAssemblyで実装したパッケージです。CLIツールとしても使用できます。
 
-## ビルド方法
+## WASMとしてのビルド方法
 
 ```bash
 pnpm build
 ```
 
-## 機能
+## CLIとして使用する
+
+### ビルド
+
+```bash
+cargo build --release --bin omikuji
+```
+
+### 使い方
+
+#### 新しいUUIDを生成しておみくじを引く
+
+```bash
+cargo run --bin omikuji -- new
+# または
+./target/release/omikuji new
+```
+
+#### 指定したUUIDでおみくじを引く
+
+```bash
+cargo run --bin omikuji -- fortune 550e8400-e29b-41d4-a716-446655440000
+# または
+./target/release/omikuji fortune 550e8400-e29b-41d4-a716-446655440000
+```
+
+#### UUIDの詳細情報を表示
+
+```bash
+cargo run --bin omikuji -- info 550e8400-e29b-41d4-a716-446655440000
+# または
+./target/release/omikuji info 550e8400-e29b-41d4-a716-446655440000
+```
+
+#### ヘルプを表示
+
+```bash
+cargo run --bin omikuji -- --help
+```
+
+## WASM API
 
 - `generate_uuid()`: ランダムなUUID v4を生成
 - `parse_uuid(uuid_str)`: UUID文字列をパース・検証
