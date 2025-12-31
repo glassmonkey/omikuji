@@ -8,6 +8,11 @@ export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
 export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
 export PATH="$CARGO_HOME/bin:$PATH"
 
+echo "Environment variables:"
+echo "  CARGO_HOME=$CARGO_HOME"
+echo "  RUSTUP_HOME=$RUSTUP_HOME"
+echo "  PATH=$PATH"
+
 # Rustがインストールされているか確認
 if command -v rustc &> /dev/null; then
     echo "✓ Rust is already installed: $(rustc --version)"
@@ -19,12 +24,16 @@ else
         --no-modify-path
     
     # 環境変数の読み込み
-    source "$CARGO_HOME/env" || true
+    if [ -f "$CARGO_HOME/env" ]; then
+        source "$CARGO_HOME/env"
+    fi
     
     if command -v rustc &> /dev/null; then
         echo "✓ Rust installed successfully: $(rustc --version)"
     else
         echo "❌ Failed to install Rust"
+        echo "Checking if cargo binary exists..."
+        ls -la "$CARGO_HOME/bin/" || true
         exit 1
     fi
 fi
@@ -44,6 +53,8 @@ else
         echo "✓ wasm-pack installed successfully: $(wasm-pack --version)"
     else
         echo "❌ Failed to install wasm-pack"
+        echo "Checking cargo bin directory..."
+        ls -la "$CARGO_HOME/bin/" || true
         exit 1
     fi
 fi
@@ -52,4 +63,9 @@ echo "✅ Rust setup complete!"
 echo "   - Rust: $(rustc --version)"
 echo "   - Cargo: $(cargo --version)"
 echo "   - wasm-pack: $(wasm-pack --version)"
+
+# 環境変数を永続化（次のステップで使えるようにする）
+echo "export CARGO_HOME=$CARGO_HOME" >> $HOME/.profile || true
+echo "export RUSTUP_HOME=$RUSTUP_HOME" >> $HOME/.profile || true
+echo "export PATH=\"$CARGO_HOME/bin:\$PATH\"" >> $HOME/.profile || true
 

@@ -1,5 +1,5 @@
 {
-  "buildCommand": "pnpm vercel-build",
+  "buildCommand": "bash ./scripts/install-rust.sh && pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
   "framework": "nextjs",
@@ -7,7 +7,8 @@
   "build": {
     "env": {
       "CARGO_HOME": "/vercel/.cargo",
-      "RUSTUP_HOME": "/vercel/.rustup"
+      "RUSTUP_HOME": "/vercel/.rustup",
+      "PATH": "/vercel/.cargo/bin:$PATH"
     }
   }
 }
