@@ -3,15 +3,45 @@ packages/wasm/target/
 packages/wasm/pkg/
 packages/wasm/pkg-node/
 
-# Development files
-*.rs.bk
+# Rust source files (only needed during build)
+**/*.rs.bk
+
+# Development and testing
+coverage/
+**/__tests__/
+**/*.test.ts
+**/*.test.tsx
+vitest.config.ts
+
+# Documentation
+docs/
+CONTRIBUTING.md
+*.md
+!README.md
+
+# IDE and OS files
 .DS_Store
 .idea
+.vscode
+*.swp
+*.swo
 
-# Test and documentation
-coverage/
-docs/
+# Git files
+.git/
+.gitignore
+.gitattributes
 
-# Cache
+# CI/CD
+.github/
+
+# Local environment
+.env*.local
+
+# Cache files
 *.tsbuildinfo
+.eslintcache
+
+# Misc
+.mise.toml
+rustfmt.toml
 
