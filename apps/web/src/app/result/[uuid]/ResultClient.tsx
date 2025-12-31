@@ -1,17 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import * as wasm from "@/lib/wasm";
-import type { FortuneResult } from "@/lib/wasm";
 
 type FortuneLevel = "大吉" | "中吉" | "吉" | "凶" | "大凶";
 
-interface FortuneDisplayResult {
-  level: FortuneLevel;
+interface CategoryMessage {
+  name: string;
   message: string;
-  color: string;
-  score?: number;
+  icon: string;
+}
+
+interface FortuneResult {
+  overall_level: string;
+  overall_score: number;
+  categories: CategoryMessage[];
 }
 
 const fortunes: Record<FortuneLevel, { message: string; color: string; bgColor: string }> = {
@@ -44,55 +47,12 @@ const fortunes: Record<FortuneLevel, { message: string; color: string; bgColor: 
 
 interface ResultClientProps {
   uuid: string;
+  fortune: FortuneResult;
 }
 
-export default function ResultClient({ uuid }: ResultClientProps) {
+export default function ResultClient({ uuid, fortune }: ResultClientProps) {
   const router = useRouter();
-  const [fortune, setFortune] = useState<FortuneResult | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [wasmReady, setWasmReady] = useState(false);
-  const [error, setError] = useState<string>("");
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    // WASM モジュールの初期化
-    wasm
-      .initWasm()
-      .then(() => {
-        setWasmReady(true);
-        console.log("WASM module loaded successfully");
-      })
-      .catch((err) => {
-        console.error("Failed to initialize WASM:", err);
-        setError("WASMモジュールの読み込みに失敗しました");
-        setIsLoading(false);
-      });
-  }, []);
-
-  useEffect(() => {
-    if (!wasmReady) return;
-
-    const calculateFortune = async () => {
-      try {
-        setIsLoading(true);
-        setError("");
-        
-        // UUIDの検証
-        await wasm.parseUuid(uuid);
-        
-        // 運勢の計算
-        const result = await wasm.calculateFortune(uuid);
-        setFortune(result);
-      } catch (err) {
-        console.error("Failed to calculate fortune:", err);
-        setError("無効なUUID形式です");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    calculateFortune();
-  }, [uuid, wasmReady]);
 
   const processFortuneResult = (
     level: string
@@ -113,7 +73,6 @@ export default function ResultClient({ uuid }: ResultClientProps) {
   };
 
   const shareTwitter = () => {
-    if (!fortune) return;
     const url = `${window.location.origin}/result/${uuid}`;
     const text = `UUID おみくじで総合運 ${fortune.overall_level} でした！`;
     window.open(
@@ -125,50 +84,6 @@ export default function ResultClient({ uuid }: ResultClientProps) {
   const generateNewFortune = () => {
     router.push("/");
   };
-
-  if (isLoading) {
-    return (
-      <main className="min-h-screen p-8">
-        <div className="max-w-2xl mx-auto">
-          <div className="min-h-screen flex items-center justify-center">
-            <div className="text-center">
-              <div className="text-6xl mb-4 animate-sway">⛩️</div>
-              <div className="animate-spin rounded-full h-12 w-12 mx-auto mb-4" style={{
-                border: '3px solid #FAF7F0',
-                borderTop: '3px solid #C62828',
-              }}></div>
-              <p className="font-bold" style={{ color: '#8B4513' }}>神託を受け取り中...</p>
-            </div>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  if (error) {
-    return (
-      <main className="min-h-screen p-4 md:p-8">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-8">
-            <div className="text-6xl md:text-7xl mb-4">⛩️</div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-shadow-japanese" style={{ color: '#C62828' }}>
-              UUID おみくじ
-            </h1>
-          </div>
-          <div className="bg-red-50 border-4 px-6 py-4 rounded-xl mb-6" style={{ borderColor: '#C62828' }}>
-            <p className="text-red-800 font-bold">{error}</p>
-          </div>
-          <button
-            onClick={generateNewFortune}
-            className="w-full bg-torii-gradient text-white py-4 px-6 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition-all transform hover:scale-105"
-            style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.3)' }}
-          >
-            ← 神社に戻る
-          </button>
-        </div>
-      </main>
-    );
-  }
 
   return (
     <main className="min-h-screen p-4 md:p-8">
@@ -188,8 +103,7 @@ export default function ResultClient({ uuid }: ResultClientProps) {
           </p>
         </div>
 
-        {fortune && (
-          <div className="space-y-6 animate-fade-in">
+        <div className="space-y-6 animate-fade-in">
             {/* 総合運 - 御神籤風 */}
             <div className="bg-white/95 backdrop-blur rounded-xl shadow-2xl p-8 border-4 paper-shadow" style={{ borderColor: '#D2691E' }}>
               <div className="text-center">
@@ -297,7 +211,6 @@ export default function ResultClient({ uuid }: ResultClientProps) {
               </button>
             </div>
           </div>
-        )}
 
         <div className="mt-8 p-6 bg-amber-50/80 backdrop-blur border-4 rounded-xl" style={{ borderColor: '#D2691E' }}>
           <h2 className="text-lg font-bold mb-2" style={{ color: '#8B4513' }}>

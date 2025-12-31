@@ -1,5 +1,7 @@
 import { Metadata } from "next";
+import { calculateFortune, isValidUuid } from "@/lib/fortune-server";
 import ResultClient from "./ResultClient";
+import { notFound } from "next/navigation";
 
 type Props = {
   params: { uuid: string };
@@ -10,15 +12,16 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { uuid } = params;
   
-  // UUIDが有効かどうかの簡易チェック
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  
-  if (!uuidRegex.test(uuid)) {
+  // UUIDが有効かどうかをチェック
+  if (!isValidUuid(uuid)) {
     return {
       title: "無効なUUID - UUID おみくじ",
       description: "UUIDで運勢を占うジョークサイト",
     };
   }
+
+  // サーバーサイドで運勢を計算（WASM使用）
+  const fortune = await calculateFortune(uuid);
 
   const baseUrl = process.env.VERCEL_URL 
     ? `https://${process.env.VERCEL_URL}` 
@@ -28,11 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resultUrl = `${baseUrl}/result/${uuid}`;
 
   return {
-    title: "UUID おみくじの結果 - UUID Omikuji",
-    description: `あなたのUUID ${uuid} の運勢をチェック！`,
+    title: `${fortune.overall_level} - UUID おみくじの結果`,
+    description: `あなたのUUID ${uuid} の運勢は ${fortune.overall_level} です！`,
     openGraph: {
-      title: "UUID おみくじの結果",
-      description: "あなたの運勢は...？",
+      title: `${fortune.overall_level} - UUID おみくじの結果`,
+      description: `あなたの運勢は ${fortune.overall_level} です！`,
       url: resultUrl,
       siteName: "UUID おみくじ",
       images: [
@@ -40,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: "UUID おみくじの結果",
+          alt: `UUID おみくじの結果 - ${fortune.overall_level}`,
         },
       ],
       locale: "ja_JP",
@@ -48,14 +51,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: "UUID おみくじの結果",
-      description: "あなたの運勢は...？",
+      title: `${fortune.overall_level} - UUID おみくじの結果`,
+      description: `あなたの運勢は ${fortune.overall_level} です！`,
       images: [ogImageUrl],
     },
   };
 }
 
-export default function ResultPage({ params }: Props) {
-  return <ResultClient uuid={params.uuid} />;
+export default async function ResultPage({ params }: Props) {
+  const { uuid } = params;
+
+  // UUIDの検証
+  if (!isValidUuid(uuid)) {
+    notFound();
+  }
+
+  // サーバーサイドで運勢を計算（WASM使用）
+  const fortune = await calculateFortune(uuid);
+
+  return <ResultClient uuid={uuid} fortune={fortune} />;
 }
 

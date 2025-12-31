@@ -1,13 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  webpack: (config, { isServer }) => {
-    // WASM support
-    config.experiments = {
-      ...config.experiments,
-      asyncWebAssembly: true,
-    };
-    
-    return config;
+  // 外部パッケージとしてWASMパッケージを扱う（サーバーサイドのみ）
+  experimental: {
+    serverComponentsExternalPackages: ['uuid-omikuji-wasm'],
   },
 };
 
