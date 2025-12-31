@@ -25,11 +25,27 @@ export const metadata: Metadata = {
     siteName: "UUID おみくじ",
     locale: "ja_JP",
     type: "website",
+    images: [
+      {
+        url: `${baseUrl}/api/og`,
+        width: 1200,
+        height: 630,
+        alt: "UUID おみくじ - UUIDで運勢を占うジョークサイト",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "UUID おみくじ - UUID Omikuji",
     description: "UUIDで運勢を占うジョークサイト。あなたのUUIDは今日どんな運勢？",
+    images: [
+      {
+        url: `${baseUrl}/api/og`,
+        width: 1200,
+        height: 630,
+        alt: "UUID おみくじ - UUIDで運勢を占うジョークサイト",
+      },
+    ],
   },
 };
 
