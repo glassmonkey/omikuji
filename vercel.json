@@ -1,15 +1,9 @@
 {
-  "buildCommand": "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal --no-modify-path && export PATH=\"$HOME/.cargo/bin:$PATH\" && rustup target add wasm32-unknown-unknown && curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh && pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build",
+  "buildCommand": "bash vercel-build.sh",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
   "framework": "nextjs",
-  "outputDirectory": "apps/web/.next",
-  "build": {
-    "env": {
-      "CARGO_HOME": "/vercel/.cargo",
-      "RUSTUP_HOME": "/vercel/.rustup"
-    }
-  }
+  "outputDirectory": "apps/web/.next"
 }
 
 
