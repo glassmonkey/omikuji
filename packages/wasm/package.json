@@ -1,0 +1,22 @@
+{
+  "name": "uuid-omikuji-wasm",
+  "version": "0.1.0",
+  "description": "UUID processing and fortune calculation with WebAssembly",
+  "main": "./pkg/index.js",
+  "types": "./pkg/index.d.ts",
+  "files": [
+    "pkg"
+  ],
+  "scripts": {
+    "build": "wasm-pack build --target web --out-dir pkg",
+    "build:dev": "wasm-pack build --target web --dev --out-dir pkg",
+    "clean": "rm -rf pkg target"
+  },
+  "keywords": [
+    "wasm",
+    "uuid",
+    "rust"
+  ],
+  "license": "MIT"
+}
+

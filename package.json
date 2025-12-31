@@ -1,0 +1,22 @@
+{
+  "name": "omikuji",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UUID-based omikuji (fortune-telling) site",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter wasm build && pnpm --filter web build",
+    "start": "pnpm --filter web start",
+    "lint": "pnpm --filter web lint",
+    "build:wasm": "pnpm --filter wasm build"
+  },
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=8"
+  }
+}
+

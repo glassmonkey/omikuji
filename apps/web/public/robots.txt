@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://omid-kuji.dev/sitemap.xml
+

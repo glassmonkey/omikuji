@@ -1,0 +1,148 @@
+# UUID おみくじ (UUID Omikuji)
+
+🎲 UUIDで運勢を占うジョークサイト
+
+**⚠️ このサイトは完全にエンターテインメント目的です。UUIDと運勢には科学的根拠は一切ありません。**
+
+## 🌟 特徴
+
+- **WebAssembly 駆動**: Rustで実装されたUUID処理エンジン
+- **モノレポ構成**: pnpm workspacesを使用した効率的な管理
+- **Next.js App Router**: 最新のNext.js機能を活用
+- **シンプルUI**: Tailwind CSSでクリーンなデザイン
+- **Vercel Ready**: すぐにデプロイ可能な設定
+
+## 📦 プロジェクト構成
+
+```
+omikuji/
+├── apps/
+│   └── web/              # Next.js フロントエンド
+│       ├── src/
+│       │   ├── app/      # App Router
+│       │   └── lib/      # WASM ラッパー
+│       └── package.json
+├── packages/
+│   └── wasm/             # Rust + WASM パッケージ
+│       ├── src/
+│       │   └── lib.rs    # UUID処理ロジック
+│       ├── Cargo.toml
+│       └── package.json
+├── package.json          # ルートpackage.json
+└── pnpm-workspace.yaml
+```
+
+## 🚀 セットアップ
+
+### 必要な環境
+
+- Node.js 18以上
+- pnpm 8以上
+- Rust (rustup推奨)
+- wasm-pack
+
+### インストール
+
+```bash
+# Rustのインストール（未インストールの場合）
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# wasm-packのインストール
+cargo install wasm-pack
+
+# 依存関係のインストール
+pnpm install
+
+# WASMのビルド
+pnpm build:wasm
+```
+
+## 💻 開発
+
+### ローカル開発サーバーの起動
+
+```bash
+# 開発サーバーを起動
+pnpm dev
+```
+
+ブラウザで http://localhost:3000 を開きます。
+
+### WASMの再ビルド
+
+```bash
+pnpm build:wasm
+```
+
+## 🏗️ ビルド
+
+```bash
+# 本番ビルド
+pnpm build
+```
+
+## 🚢 Vercelへのデプロイ
+
+### 方法1: Git連携（推奨）
+
+1. GitHubリポジトリにプッシュ
+2. Vercelダッシュボードで「New Project」
+3. リポジトリを選択してインポート
+4. 設定は自動検出されます
+
+### 方法2: Vercel CLI
+
+```bash
+# Vercel CLIのインストール
+npm i -g vercel
+
+# デプロイ
+vercel
+```
+
+### 重要な設定
+
+Vercelの設定画面で以下を確認してください：
+
+- **Framework Preset**: Next.js
+- **Root Directory**: `./` (ルート)
+- **Build Command**: `pnpm build`
+- **Install Command**: `pnpm install`
+- **Output Directory**: `apps/web/.next` (自動設定)
+
+### 環境変数
+
+現時点で環境変数は不要ですが、将来的にAPIキーなどが必要になった場合は、Vercelの環境変数設定で追加してください。
+
+## 📝 カスタマイズ
+
+### 運勢の種類を変更
+
+`apps/web/src/app/page.tsx` の `fortunes` オブジェクトを編集します。
+
+### UUID処理ロジックの変更
+
+`packages/wasm/src/lib.rs` を編集し、`pnpm build:wasm` で再ビルドします。
+
+## 🧪 テクノロジースタック
+
+- **Frontend**: Next.js 14 (App Router) + TypeScript
+- **Styling**: Tailwind CSS
+- **WASM**: Rust + wasm-pack
+- **Package Manager**: pnpm (workspaces)
+- **Deployment**: Vercel
+
+## 📄 ライセンス
+
+MIT
+
+## ⚠️ 免責事項
+
+このプロジェクトは完全にジョーク・エンターテインメント目的で作成されています。
+UUIDと運勢には一切の科学的根拠や関連性はありません。
+実際の意思決定にこの結果を使用しないでください。
+
+---
+
+Made with ❤️ and 🦀 (Rust)
+
