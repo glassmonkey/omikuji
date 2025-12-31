@@ -20,20 +20,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     };
   }
 
-  // client=1の場合はデフォルトのメタデータを返す
-  // クライアント側で計算済みなのでサーバー側の計算をスキップ
-  const isClientRendered = searchParams.client === "1";
-  if (isClientRendered) {
-    return {
-      title: "UUID おみくじの結果",
-      description: "あなたのUUIDの運勢を確認中...",
-    };
-  }
-
   // サーバーサイドで運勢を計算（WASM使用）
   // OGPとメタデータ生成のために必要
+  // client=1パラメータがあってもOGPのために計算は実行
   const fortune = await calculateFortune(uuid);
 
+  // ベースURLの生成（Vercel環境変数を正しく処理）
   const baseUrl = process.env.VERCEL_URL 
     ? `https://${process.env.VERCEL_URL}` 
     : process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
@@ -44,6 +36,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title: `${fortune.overall_level} - UUID おみくじの結果`,
     description: `あなたのUUID ${uuid} の運勢は ${fortune.overall_level} です！`,
+    alternates: {
+      canonical: baseUrl, // トップページをcanonicalに設定（重複コンテンツ対策）
+    },
     openGraph: {
       title: `${fortune.overall_level} - UUID おみくじの結果`,
       description: `あなたの運勢は ${fortune.overall_level} です！`,
