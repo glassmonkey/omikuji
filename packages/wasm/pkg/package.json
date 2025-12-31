@@ -1,0 +1,15 @@
+{
+  "name": "uuid-omikuji-wasm",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "uuid_omikuji_wasm_bg.wasm",
+    "uuid_omikuji_wasm.js",
+    "uuid_omikuji_wasm.d.ts"
+  ],
+  "main": "uuid_omikuji_wasm.js",
+  "types": "uuid_omikuji_wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

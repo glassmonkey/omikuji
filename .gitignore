@@ -34,12 +34,14 @@ pnpm-debug.log*
 next-env.d.ts
 
 # wasm
-packages/wasm/pkg/
+# Note: pkg/ and pkg-node/ are committed for Vercel deployment
+# packages/wasm/pkg/
+# packages/wasm/pkg-node/
 packages/wasm/target/
-*.wasm
 
 # rust
-Cargo.lock
+# Note: Cargo.lock is committed for reproducible builds
+# Cargo.lock
 **/*.rs.bk
 
 .idea

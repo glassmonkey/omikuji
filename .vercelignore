@@ -1,7 +1,5 @@
-# Rust build artifacts (will be built on Vercel)
+# Rust build artifacts (target only, pkg is committed)
 packages/wasm/target/
-packages/wasm/pkg/
-packages/wasm/pkg-node/
 
 # Rust source files (only needed during build)
 **/*.rs.bk
@@ -44,4 +42,5 @@ CONTRIBUTING.md
 # Misc
 .mise.toml
 rustfmt.toml
+
 
