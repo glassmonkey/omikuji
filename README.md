@@ -37,8 +37,8 @@ omikuji/
 ### 必要な環境
 
 - Node.js 24以上（miseで管理）
+- pnpm 9以上（miseで管理）
 - Rust（miseで管理）
-- pnpm 8以上
 - wasm-pack
 
 ### インストール
@@ -47,7 +47,7 @@ omikuji/
 # miseのインストール（未インストールの場合）
 curl https://mise.run | sh
 
-# Node.jsとRustのインストール（miseが.mise.tomlを読み込んで自動的にインストール）
+# Node.js、pnpm、Rustのインストール（miseが.mise.tomlを読み込んで自動的にインストール）
 mise install
 
 # wasm-packのインストール
@@ -82,6 +82,19 @@ pnpm build:wasm
 ```bash
 # 本番ビルド
 pnpm build
+```
+
+## 🧪 テスト
+
+```bash
+# すべてのテストを実行
+pnpm test
+
+# WASMのテストのみ
+pnpm test:wasm
+
+# Webのテストのみ
+pnpm test:web
 ```
 
 ## 🚢 Vercelへのデプロイ

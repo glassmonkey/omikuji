@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import * as wasm from "@/lib/wasm";
+import { Suspense } from "react";
+import { useOmikuji } from "@/hooks/useOmikuji";
 
-type FortuneLevel = "大吉" | "中吉" | "小吉" | "吉" | "末吉" | "凶" | "大凶";
+type FortuneLevel = "大吉" | "中吉" | "吉" | "凶" | "大凶";
 
-interface FortuneResult {
+interface FortuneDisplayResult {
   level: FortuneLevel;
   message: string;
   color: string;
@@ -21,17 +21,9 @@ const fortunes: Record<FortuneLevel, { message: string; color: string }> = {
     message: "良い運勢です。前向きに物事に取り組んでいきましょう。",
     color: "text-orange-600",
   },
-  小吉: {
-    message: "まずまずの運勢。小さな幸せが訪れるかも。",
-    color: "text-green-600",
-  },
   吉: {
     message: "平穏な一日になりそうです。",
     color: "text-blue-600",
-  },
-  末吉: {
-    message: "慎重に行動すれば良いことがあるかも。",
-    color: "text-indigo-600",
   },
   凶: {
     message: "今日は無理をせず、慎重に過ごしましょう。",
@@ -43,75 +35,27 @@ const fortunes: Record<FortuneLevel, { message: string; color: string }> = {
   },
 };
 
-export default function Home() {
-  const [uuid, setUuid] = useState<string>("");
-  const [fortune, setFortune] = useState<FortuneResult | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [wasmReady, setWasmReady] = useState(false);
-  const [error, setError] = useState<string>("");
-
-  useEffect(() => {
-    // WASM モジュールの初期化
-    wasm
-      .initWasm()
-      .then(() => {
-        setWasmReady(true);
-        console.log("WASM module loaded successfully");
-      })
-      .catch((err) => {
-        console.error("Failed to initialize WASM:", err);
-        setError("WASMモジュールの読み込みに失敗しました");
-      });
-  }, []);
+function OmikujiContent() {
+  const {
+    uuid,
+    fortune: fortuneResult,
+    isLoading,
+    wasmReady,
+    error,
+    copied,
+    generateUuid,
+    copyUrl,
+    shareTwitter,
+  } = useOmikuji();
 
   const processFortuneResult = (
-    level: string,
-    score: number
-  ): FortuneResult => {
+    level: string
+  ): { message: string; color: string } => {
     const fortuneLevel = level as FortuneLevel;
-    const { message, color } = fortunes[fortuneLevel];
-    return { level: fortuneLevel, message, color, score };
+    return fortunes[fortuneLevel];
   };
 
-  const handleGenerateUUID = async () => {
-    if (!wasmReady) return;
-    
-    setIsLoading(true);
-    setError("");
-    
-    try {
-      const newUuid = await wasm.generateUuid();
-      setUuid(newUuid);
-      
-      const result = await wasm.calculateFortune(newUuid);
-      setFortune(processFortuneResult(result.level, result.score));
-    } catch (err) {
-      setError("UUIDの生成に失敗しました");
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleCheckUUID = async () => {
-    if (!uuid || !wasmReady) return;
-    
-    setIsLoading(true);
-    setError("");
-    
-    try {
-      // まずUUIDが有効かチェック
-      await wasm.parseUuid(uuid);
-      
-      const result = await wasm.calculateFortune(uuid);
-      setFortune(processFortuneResult(result.level, result.score));
-    } catch (err) {
-      setError("無効なUUID形式です");
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const fortune = fortuneResult;
 
   return (
     <main className="min-h-screen p-8">
@@ -130,41 +74,19 @@ export default function Home() {
 
         <div className="bg-white rounded-lg shadow-lg p-8 mb-6">
           <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                UUIDを入力またはランダム生成
-              </label>
-              <input
-                type="text"
-                value={uuid}
-                onChange={(e) => setUuid(e.target.value)}
-                placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              />
-            </div>
-
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
                 {error}
               </div>
             )}
 
-            <div className="flex gap-4">
-              <button
-                onClick={handleGenerateUUID}
-                disabled={!wasmReady || isLoading}
-                className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-              >
-                {isLoading ? "占い中..." : "ランダム生成して占う"}
-              </button>
-              <button
-                onClick={handleCheckUUID}
-                disabled={!uuid || !wasmReady || isLoading}
-                className="flex-1 bg-white text-purple-600 py-3 px-6 rounded-lg font-medium border-2 border-purple-600 hover:bg-purple-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-              >
-                この UUID で占う
-              </button>
-            </div>
+            <button
+              onClick={generateUuid}
+              disabled={!wasmReady || isLoading}
+              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 px-6 rounded-lg font-medium text-lg hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md"
+            >
+              {isLoading ? "占い中..." : "🎲 UUIDを生成して占う"}
+            </button>
 
             {!wasmReady && (
               <p className="text-sm text-gray-500 text-center">
@@ -175,22 +97,75 @@ export default function Home() {
         </div>
 
         {fortune && (
-          <div className="bg-white rounded-lg shadow-lg p-8 animate-fade-in">
-            <div className="text-center">
-              <div className={`text-6xl font-bold mb-4 ${fortune.color}`}>
-                {fortune.level}
-              </div>
-              <p className="text-gray-700 text-lg mb-6">{fortune.message}</p>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <p className="text-sm text-gray-500 mb-1">あなたのUUID</p>
-                <p className="text-xs font-mono text-gray-700 break-all">
-                  {uuid}
+          <div className="space-y-6 animate-fade-in">
+            {/* 総合運 */}
+            <div className="bg-white rounded-lg shadow-lg p-8">
+              <div className="text-center">
+                <h2 className="text-2xl font-bold text-gray-800 mb-4">
+                  🌟 総合運
+                </h2>
+                <div
+                  className={`text-6xl font-bold mb-4 ${
+                    processFortuneResult(fortune.overall_level).color
+                  }`}
+                >
+                  {fortune.overall_level}
+                </div>
+                <p className="text-gray-700 text-lg mb-6">
+                  {processFortuneResult(fortune.overall_level).message}
                 </p>
-                {fortune.score !== undefined && (
-                  <p className="text-xs text-gray-400 mt-2">
-                    運勢スコア: {fortune.score}
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <p className="text-sm text-gray-500 mb-1">あなたのUUID</p>
+                  <p className="text-xs font-mono text-gray-700 break-all">
+                    {uuid}
                   </p>
-                )}
+                </div>
+              </div>
+            </div>
+
+            {/* カテゴリ別メッセージ */}
+            <div className="bg-white rounded-lg shadow-lg p-8">
+              <h3 className="text-xl font-bold text-gray-800 mb-6 text-center">
+                カテゴリ別アドバイス
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {fortune.categories.map((category) => (
+                  <div
+                    key={category.name}
+                    className="bg-gray-50 rounded-lg p-4"
+                  >
+                    <div className="flex items-center mb-2">
+                      <span className="text-2xl mr-2">{category.icon}</span>
+                      <span className="font-bold text-gray-800">
+                        {category.name}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-700">
+                      {category.message}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* シェアボタン */}
+            <div className="bg-white rounded-lg shadow-lg p-6">
+              <p className="text-sm text-gray-600 font-medium text-center mb-4">
+                この結果をシェア
+              </p>
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={copyUrl}
+                  className="flex-1 max-w-xs bg-gray-100 text-gray-700 py-2 px-4 rounded-lg font-medium hover:bg-gray-200 transition-all text-sm"
+                >
+                  {copied ? "✓ コピーしました！" : "🔗 URLをコピー"}
+                </button>
+                <button
+                  onClick={shareTwitter}
+                  className="flex-1 max-w-xs bg-blue-500 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-600 transition-all text-sm"
+                >
+                  𝕏 でシェア
+                </button>
               </div>
             </div>
           </div>
@@ -214,6 +189,21 @@ export default function Home() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">読み込み中...</p>
+        </div>
+      </div>
+    }>
+      <OmikujiContent />
+    </Suspense>
   );
 }
 

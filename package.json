@@ -9,14 +9,20 @@
   ],
   "scripts": {
     "dev": "pnpm --filter web dev",
-    "build": "pnpm --filter wasm build && pnpm --filter web build",
+    "build": "pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build",
     "start": "pnpm --filter web start",
-    "lint": "pnpm --filter web lint",
-    "build:wasm": "pnpm --filter wasm build"
+    "lint": "pnpm --filter web lint && pnpm --filter uuid-omikuji-wasm lint",
+    "lint:wasm": "pnpm --filter uuid-omikuji-wasm lint",
+    "build:wasm": "pnpm --filter uuid-omikuji-wasm build",
+    "test": "pnpm --filter uuid-omikuji-wasm test && pnpm --filter web test",
+    "test:wasm": "pnpm --filter uuid-omikuji-wasm test",
+    "test:web": "pnpm --filter web test",
+    "fmt": "pnpm --filter uuid-omikuji-wasm fmt",
+    "fmt:check": "pnpm --filter uuid-omikuji-wasm fmt:check"
   },
   "engines": {
-    "node": ">=24",
-    "pnpm": ">=8"
+    "node": ">=24.12.0",
+    "pnpm": ">=9.15.0"
   }
 }
 

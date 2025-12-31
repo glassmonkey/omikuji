@@ -2,15 +2,20 @@
   "name": "uuid-omikuji-wasm",
   "version": "0.1.0",
   "description": "UUID processing and fortune calculation with WebAssembly",
-  "main": "./pkg/index.js",
-  "types": "./pkg/index.d.ts",
+  "main": "./pkg/uuid_omikuji_wasm.js",
+  "types": "./pkg/uuid_omikuji_wasm.d.ts",
   "files": [
     "pkg"
   ],
   "scripts": {
     "build": "wasm-pack build --target web --out-dir pkg",
     "build:dev": "wasm-pack build --target web --dev --out-dir pkg",
-    "clean": "rm -rf pkg target"
+    "clean": "rm -rf pkg target",
+    "test": "cargo test",
+    "test:wasm": "wasm-pack test --headless --firefox",
+    "lint": "cargo clippy -- -D warnings",
+    "fmt": "cargo fmt",
+    "fmt:check": "cargo fmt -- --check"
   },
   "keywords": [
     "wasm",

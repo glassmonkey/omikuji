@@ -1,14 +1,22 @@
 // WASM モジュールのラッパー
 let wasmModule: any = null;
+let isInitialized = false;
 
 export async function initWasm() {
-  if (wasmModule) {
+  if (wasmModule && isInitialized) {
     return wasmModule;
   }
 
   try {
     // Dynamic import for WASM module
     const wasm = await import("uuid-omikuji-wasm/pkg");
+    
+    // WASMモジュールを初期化（デフォルトエクスポートの関数を呼び出す）
+    if (!isInitialized) {
+      await wasm.default();
+      isInitialized = true;
+    }
+    
     wasmModule = wasm;
     return wasm;
   } catch (error) {
@@ -27,9 +35,16 @@ export async function parseUuid(uuidStr: string): Promise<string> {
   return wasm.parse_uuid(uuidStr);
 }
 
+export interface CategoryMessage {
+  name: string;
+  message: string;
+  icon: string;
+}
+
 export interface FortuneResult {
-  level: string;
-  score: number;
+  overall_level: string;
+  overall_score: number;
+  categories: CategoryMessage[];
 }
 
 export async function calculateFortune(uuidStr: string): Promise<FortuneResult> {
