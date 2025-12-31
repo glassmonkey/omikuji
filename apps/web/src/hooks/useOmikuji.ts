@@ -79,20 +79,14 @@ export function useOmikuji() {
       const newUuid = await wasm.generateUuid();
       setUuid(newUuid);
 
-      // URLを更新
-      router.push(`?uuid=${newUuid}`, { scroll: false });
-
-      const result = await calculateFortuneFromUuid(newUuid);
-      if (result) {
-        setFortune(result);
-      }
+      // 結果ページにリダイレクト
+      router.push(`/result/${newUuid}`);
     } catch (err) {
       setError("UUIDの生成に失敗しました");
       console.error(err);
-    } finally {
       setIsLoading(false);
     }
-  }, [wasmReady, router, calculateFortuneFromUuid]);
+  }, [wasmReady, router]);
 
   const checkUuid = useCallback(async () => {
     if (!uuid || !wasmReady) return;
@@ -120,7 +114,7 @@ export function useOmikuji() {
   }, [uuid, wasmReady, router, calculateFortuneFromUuid]);
 
   const copyUrl = useCallback(async () => {
-    const url = `${window.location.origin}?uuid=${uuid}`;
+    const url = `${window.location.origin}/result/${uuid}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -132,7 +126,7 @@ export function useOmikuji() {
 
   const shareTwitter = useCallback(() => {
     if (!fortune) return;
-    const url = `${window.location.origin}?uuid=${uuid}`;
+    const url = `${window.location.origin}/result/${uuid}`;
     const text = `UUID おみくじで総合運 ${fortune.overall_level} でした！`;
     window.open(
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,

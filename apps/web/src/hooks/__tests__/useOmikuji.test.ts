@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+3import { describe, it, expect, vi, beforeEach } from "vitest";
 import * as wasm from "@/lib/wasm";
 
 vi.mock("@/lib/wasm");
