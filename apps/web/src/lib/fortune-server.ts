@@ -62,19 +62,34 @@ async function initWasmNode() {
   }
 
   try {
-    // Node.js環境でWASMをパッケージ名で直接インポート
-    // uuid-omikuji-wasm パッケージは serverComponentsExternalPackages に含まれているため、
-    // 外部依存として扱われ、node_modules から解決される
-    // package.json の main フィールドが pkg/uuid_omikuji_wasm.js を指しているが、
-    // Node.js環境でも動作する（wasm-pack の nodejs ターゲットと web ターゲットは互換性がある）
+    // Node.js環境でWASMをインポート
+    // ワークスペース内のパッケージなので、相対パスで直接参照
+    // pkg-node は CommonJS 形式で、Node.js環境で直接動作する
+    const { fileURLToPath } = await import("url");
+    const { dirname, join } = await import("path");
+    
+    // 現在のファイルのディレクトリから相対パスを解決
+    const currentDir = dirname(fileURLToPath(import.meta.url));
+    const pkgNodePath = join(currentDir, "../../../../packages/wasm/pkg-node/uuid_omikuji_wasm.js");
+    
     // @ts-ignore - 動的インポートの型チェックをスキップ
-    const wasmModule = await import("uuid-omikuji-wasm");
+    const wasmModule = await import(
+      /* webpackIgnore: true */
+      pkgNodePath
+    );
+    
+    // pkg-node は CommonJS 形式なので、default export がない場合がある
+    // モジュール自体が exports を持っている
+    const wasmMod = wasmModule.default || wasmModule;
 
-    wasmModuleCache = wasmModule;
+    wasmModuleCache = wasmMod;
     console.log("WASM module initialized on server (Node.js target)");
-    return wasmModule;
+    return wasmMod;
   } catch (error) {
     console.error("Failed to initialize WASM on server:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    console.error("WASM initialization error details:", { errorMessage, errorStack });
     throw error;
   }
 }
@@ -140,7 +155,10 @@ export async function calculateFortune(uuid: string): Promise<FortuneResult> {
     return result as FortuneResult;
   } catch (error) {
     console.error("Failed to calculate fortune with WASM:", error);
-    throw new Error("Failed to calculate fortune");
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    console.error("Error details:", { errorMessage, errorStack });
+    throw new Error(`Failed to calculate fortune: ${errorMessage}`);
   }
 }
 
