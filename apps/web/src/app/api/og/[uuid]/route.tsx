@@ -52,10 +52,18 @@ function calculateSimpleFortune(uuid: string): FortuneLevel {
   return "大凶";
 }
 
-export async function GET(request: NextRequest) {
+type RouteParams = {
+  params: {
+    uuid: string;
+  };
+};
+
+export async function GET(
+  request: NextRequest,
+  { params }: RouteParams
+) {
   try {
-    const searchParams = request.nextUrl.searchParams;
-    const uuid = searchParams.get("uuid");
+    const { uuid } = params;
 
     if (!uuid) {
       return new Response("UUID parameter is required", { status: 400 });

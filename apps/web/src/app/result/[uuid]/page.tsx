@@ -35,7 +35,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     ? `https://${process.env.VERCEL_URL}`
     : "http://localhost:3000";
 
-  const ogImageUrl = `${baseUrl}/api/og?uuid=${uuid}`;
+  const ogImageUrl = `${baseUrl}/api/og/${uuid}`;
   const resultUrl = `${baseUrl}/result/${uuid}`;
 
   return {
