@@ -64,7 +64,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       card: "summary_large_image",
       title: `${fortune.overall_level} - UUID おみくじの結果`,
       description: `あなたの運勢は ${fortune.overall_level} です！`,
-      images: [ogImageUrl],
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `UUID おみくじの結果 - ${fortune.overall_level}`,
+        },
+      ],
     },
   };
 }
