@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build",
+    "vercel-build": "bash ./scripts/install-rust.sh && pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build",
     "start": "pnpm --filter web start",
     "lint": "pnpm --filter web lint && pnpm --filter uuid-omikuji-wasm lint",
     "lint:wasm": "pnpm --filter uuid-omikuji-wasm lint",

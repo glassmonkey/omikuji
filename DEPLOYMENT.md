@@ -2,9 +2,11 @@
 
 ## Vercelへのデプロイ手順
 
+このプロジェクトは、Vercel環境で自動的にRustをセットアップしてWASMをビルドする設定が含まれています。
+
 ### 事前準備
 
-1. **Rustとwasm-packのインストール確認**
+1. **Rustとwasm-packのローカルインストール確認**
 
 ```bash
 # Rustのインストール
@@ -35,12 +37,9 @@ pnpm dev
 #### ステップ1: GitHubにプッシュ
 
 ```bash
-git init
 git add .
-git commit -m "Initial commit: UUID Omikuji site"
-git branch -M main
-git remote add origin <your-github-repo-url>
-git push -u origin main
+git commit -m "Add Vercel deployment with Rust setup"
+git push origin main
 ```
 
 #### ステップ2: Vercelでプロジェクト作成
@@ -51,17 +50,19 @@ git push -u origin main
 4. プロジェクト設定:
    - **Framework Preset**: Next.js（自動検出）
    - **Root Directory**: `./`
-   - **Build Command**: `pnpm build`
-   - **Install Command**: `pnpm install`
+   - **Build Command**: `pnpm vercel-build`（自動設定）
+   - **Install Command**: `pnpm install`（自動設定）
    - **Output Directory**: `apps/web/.next`（自動設定）
 
 5. 「Deploy」をクリック
+
+**注意**: `vercel.json`に設定が記載されているため、手動で設定する必要はありません。
 
 #### ステップ3: カスタムドメインの設定
 
 1. Vercelダッシュボードでプロジェクトを選択
 2. 「Settings」→「Domains」
-3. `omid-kuji.dev` を追加
+3. カスタムドメインを追加
 4. DNSレコードを設定:
    - 提供されたCNAMEまたはAレコードをドメインレジストラで設定
 
@@ -81,59 +82,83 @@ vercel
 vercel --prod
 ```
 
-## ビルド時の注意点
+## ビルドプロセスの詳細
 
-### WASMビルドについて
+### Rustの自動セットアップ
 
-- Vercelのビルド環境にはRustとwasm-packが**必要**です
-- ビルドが失敗する場合は、以下を確認:
-  1. `packages/wasm/pkg` ディレクトリがGitにコミットされているか
-  2. または、Vercel環境でRustをインストールする設定を追加
+Vercelのビルド時に以下が自動的に実行されます：
 
-### 推奨: WASMを事前ビルドしてコミット
+1. `scripts/install-rust.sh` が実行される
+2. Rust toolchain（stable）がインストールされる
+3. `wasm32-unknown-unknown` ターゲットが追加される
+4. `wasm-pack` がインストールされる
+5. WASMパッケージがビルドされる
+6. Next.jsアプリケーションがビルドされる
 
-開発の簡便性のため、ビルド済みWASMをコミットすることを推奨します:
+### ビルド環境変数
+
+`vercel.json`で以下の環境変数が設定されています：
+
+- `CARGO_HOME`: `/vercel/.cargo`
+- `RUSTUP_HOME`: `/vercel/.rustup`
+
+これにより、Rustの依存関係がVercelの適切なディレクトリに保存されます。
+
+## トラブルシューティング
+
+### ビルドエラー: "curl: command not found"
+
+**原因**: Vercelの環境にcurlがインストールされていない可能性
+
+**解決策**: Vercelは通常curlをサポートしているため、サポートに問い合わせてください
+
+### ビルドエラー: "wasm-pack build failed"
+
+**原因**: Rustのコンパイルエラーまたはメモリ不足
+
+**確認事項**:
+- ローカルで `pnpm build:wasm` が成功するか確認
+- Vercelのビルドログでエラーメッセージを確認
+- メモリが不足している場合は、Vercelのプランをアップグレード
+
+### ビルドが遅い
+
+**原因**: RustとWASMのビルドは初回に時間がかかります（5-10分程度）
+
+**対処法**:
+- これは正常な動作です
+- Vercelはビルドキャッシュを使用するため、2回目以降は高速になります
+- より高速なビルドが必要な場合は、事前ビルドしたWASMをコミットする方法（下記参照）を検討してください
+
+### 代替方法: 事前ビルドしたWASMをコミット
+
+より高速なビルドを実現したい場合：
 
 ```bash
 # WASMをビルド
 pnpm build:wasm
 
+# .gitignoreから以下の行を削除
+# packages/wasm/pkg/
+# *.wasm
+
 # pkgディレクトリをGitに追加
-git add packages/wasm/pkg
+git add packages/wasm/pkg packages/wasm/pkg-node -f
 git commit -m "Add pre-built WASM package"
 git push
+
+# vercel.jsonのbuildCommandを変更
+# "buildCommand": "pnpm build"（Rustセットアップをスキップ）
 ```
 
-これにより、Vercelのビルド環境でRustが不要になります。
+この方法では、Vercel環境でRustをインストールする必要がなくなり、ビルド時間が大幅に短縮されます。
 
-### .gitignoreの調整
-
-`packages/wasm/pkg` をコミットする場合は、`.gitignore` から該当行を削除してください:
-
-```diff
-# .gitignore
-- packages/wasm/pkg/
-```
-
-## トラブルシューティング
-
-### ビルドエラー: "wasm-pack not found"
-
-**解決策**: 事前ビルドしたWASMをコミットする（上記参照）
-
-### デプロイ後にWASMが読み込めない
-
-**原因**: Next.jsのWASM設定が不足している可能性
-
-**確認事項**:
-- `apps/web/next.config.js` でWASM実験的機能が有効か
-- WASMファイルが正しくバンドルされているか
-
-### パフォーマンス最適化
+## パフォーマンス最適化
 
 - **画像最適化**: Next.js Image コンポーネントを使用
 - **キャッシング**: Vercel Edge Networkが自動的に最適化
 - **WASM最適化**: `Cargo.toml` の `[profile.release]` セクションで最適化済み
+- **ビルドキャッシュ**: Vercelは自動的にRustとnpmの依存関係をキャッシュ
 
 ## モニタリング
 
@@ -142,6 +167,7 @@ Vercelダッシュボードで以下を確認できます:
 - **Analytics**: ページビュー、パフォーマンス
 - **Logs**: ビルドログ、ランタイムログ
 - **Speed Insights**: Core Web Vitals
+- **Build Logs**: Rustのビルドプロセスを含む詳細なログ
 
 ## 環境変数（必要に応じて）
 

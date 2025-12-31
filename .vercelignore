@@ -1,0 +1,17 @@
+# Rust build artifacts (will be built on Vercel)
+packages/wasm/target/
+packages/wasm/pkg/
+packages/wasm/pkg-node/
+
+# Development files
+*.rs.bk
+.DS_Store
+.idea
+
+# Test and documentation
+coverage/
+docs/
+
+# Cache
+*.tsbuildinfo
+

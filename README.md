@@ -103,12 +103,23 @@ pnpm test:web
 
 ## 🚢 Vercelへのデプロイ
 
+このプロジェクトは、Vercel環境で自動的にRustをセットアップしてWASMをビルドする設定が含まれています。
+
+詳細なデプロイ手順は [DEPLOYMENT.md](./DEPLOYMENT.md) を参照してください。
+
 ### 方法1: Git連携（推奨）
 
 1. GitHubリポジトリにプッシュ
+```bash
+git add .
+git commit -m "Add Vercel deployment with Rust setup"
+git push origin main
+```
+
 2. Vercelダッシュボードで「New Project」
 3. リポジトリを選択してインポート
-4. 設定は自動検出されます
+4. 設定は `vercel.json` から自動的に読み込まれます
+5. 「Deploy」をクリック
 
 ### 方法2: Vercel CLI
 
@@ -116,23 +127,27 @@ pnpm test:web
 # Vercel CLIのインストール
 npm i -g vercel
 
-# デプロイ
+# プレビューデプロイ
 vercel
+
+# 本番デプロイ
+vercel --prod
 ```
 
-### 重要な設定
+### 自動ビルドプロセス
 
-Vercelの設定画面で以下を確認してください：
+デプロイ時に以下が自動的に実行されます：
 
-- **Framework Preset**: Next.js
-- **Root Directory**: `./` (ルート)
-- **Build Command**: `pnpm build`
-- **Install Command**: `pnpm install`
-- **Output Directory**: `apps/web/.next` (自動設定)
+1. ✅ Rustツールチェーンのインストール
+2. ✅ wasm-packのインストール  
+3. ✅ WASMパッケージのビルド
+4. ✅ Next.jsアプリケーションのビルド
+
+初回デプロイは5-10分程度かかりますが、2回目以降はキャッシュにより高速化されます。
 
 ### 環境変数
 
-現時点で環境変数は不要ですが、将来的にAPIキーなどが必要になった場合は、Vercelの環境変数設定で追加してください。
+現時点で環境変数は不要です。将来的に必要になった場合は、Vercelの環境変数設定で追加してください。
 
 ## 📝 カスタマイズ
 

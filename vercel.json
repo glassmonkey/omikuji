@@ -1,9 +1,15 @@
 {
-  "buildCommand": "pnpm build",
+  "buildCommand": "pnpm vercel-build",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
   "framework": "nextjs",
-  "outputDirectory": "apps/web/.next"
+  "outputDirectory": "apps/web/.next",
+  "build": {
+    "env": {
+      "CARGO_HOME": "/vercel/.cargo",
+      "RUSTUP_HOME": "/vercel/.rustup"
+    }
+  }
 }
 
 
