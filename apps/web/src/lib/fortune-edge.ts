@@ -37,14 +37,12 @@ async function initWasmEdge(baseUrl: string = "http://localhost:3000") {
     const wasmUrl = new URL("/wasm/uuid_omikuji_wasm_bg.wasm", baseUrl).toString();
     
     // Edge Runtimeでは、fetchで取得したResponseを直接arrayBuffer()で読み込む必要がある
-    // WebAssembly.instantiateStreamingが動作しない可能性があるため
     const response = await fetch(wasmUrl);
     if (!response.ok) {
       throw new Error(`Failed to fetch WASM: ${response.status} ${response.statusText}`);
     }
     
     // ResponseをarrayBuffer()で読み込んでから初期化
-    // これにより、WebAssembly.instantiateStreamingのエラーを回避
     const wasmBytes = await response.arrayBuffer();
     await initWasmModule(wasmBytes);
     
@@ -79,8 +77,8 @@ export async function calculateFortune(uuid: string, baseUrl?: string): Promise<
   }
 
   try {
-    // WASMモジュールを初期化
-    await initWasmEdge(baseUrl);
+    // WASMモジュールを初期化（baseUrlが未指定の場合はデフォルト値を使用）
+    await initWasmEdge(baseUrl || "http://localhost:3000");
 
     // WASMの関数を呼び出して運勢を計算
     const result = calculate_fortune(uuid);

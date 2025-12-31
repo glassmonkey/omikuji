@@ -57,7 +57,9 @@ async function calculateFortuneLevel(uuid: string, baseUrl?: string): Promise<Fo
 }
 
 type RouteParams = {
-  params: {
+  params: Promise<{
+    uuid: string;
+  }> | {
     uuid: string;
   };
 };
@@ -67,7 +69,9 @@ export async function GET(
   { params }: RouteParams
 ) {
   try {
-    const { uuid } = params;
+    // Next.js 14/15対応: paramsがPromiseの場合はawaitする
+    const resolvedParams = params instanceof Promise ? await params : params;
+    const { uuid } = resolvedParams;
 
     if (!uuid) {
       return new Response("UUID parameter is required", { status: 400 });
