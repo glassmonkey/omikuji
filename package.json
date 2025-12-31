@@ -15,7 +15,7 @@
     "build:wasm": "pnpm --filter wasm build"
   },
   "engines": {
-    "node": ">=18",
+    "node": ">=24",
     "pnpm": ">=8"
   }
 }

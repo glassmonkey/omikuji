@@ -36,16 +36,19 @@ omikuji/
 
 ### 必要な環境
 
-- Node.js 18以上
+- Node.js 24以上（miseで管理）
+- Rust（miseで管理）
 - pnpm 8以上
-- Rust (rustup推奨)
 - wasm-pack
 
 ### インストール
 
 ```bash
-# Rustのインストール（未インストールの場合）
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+# miseのインストール（未インストールの場合）
+curl https://mise.run | sh
+
+# Node.jsとRustのインストール（miseが.mise.tomlを読み込んで自動的にインストール）
+mise install
 
 # wasm-packのインストール
 cargo install wasm-pack

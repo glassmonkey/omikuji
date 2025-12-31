@@ -21,3 +21,4 @@ features = ["console"]
 opt-level = "z"
 lto = true
 
+
