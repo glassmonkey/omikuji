@@ -167,6 +167,230 @@ mod tests {
     }
 
     #[test]
+    fn test_calculate_fortune_specific_result_good() {
+        // 中吉のテストケース
+        let uuid_str = "abcdef01-2345-6789-abcd-ef0123456789";
+        let result = calculate_fortune(uuid_str).unwrap();
+
+        let expected = FortuneResult {
+            categories: vec![
+                CategoryMessage {
+                    name: "恋愛運".to_string(),
+                    message: "穏やかな時間を過ごせそう".to_string(),
+                    icon: "💕".to_string(),
+                },
+                CategoryMessage {
+                    name: "金運".to_string(),
+                    message: "堅実な金運".to_string(),
+                    icon: "💰".to_string(),
+                },
+                CategoryMessage {
+                    name: "仕事運".to_string(),
+                    message: "順調に進展".to_string(),
+                    icon: "💼".to_string(),
+                },
+                CategoryMessage {
+                    name: "健康運".to_string(),
+                    message: "規則正しい生活を心がけて".to_string(),
+                    icon: "🏥".to_string(),
+                },
+                CategoryMessage {
+                    name: "対人運".to_string(),
+                    message: "思いやりが伝わります".to_string(),
+                    icon: "👥".to_string(),
+                },
+                CategoryMessage {
+                    name: "学業運".to_string(),
+                    message: "復習に適した日".to_string(),
+                    icon: "📚".to_string(),
+                },
+                CategoryMessage {
+                    name: "勝負運".to_string(),
+                    message: "無理はせず安全策で".to_string(),
+                    icon: "🎲".to_string(),
+                },
+                CategoryMessage {
+                    name: "ガチャ運".to_string(),
+                    message: "石は温存も一案".to_string(),
+                    icon: "🎰".to_string(),
+                },
+            ],
+            overall_level: "中吉".to_string(),
+            overall_score: 1920,
+        };
+
+        assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn test_calculate_fortune_specific_result_fair() {
+        // 吉のテストケース
+        let uuid_str = "22222222-2222-2222-2222-222222222222";
+        let result = calculate_fortune(uuid_str).unwrap();
+
+        let expected = FortuneResult {
+            categories: vec![
+                CategoryMessage {
+                    name: "恋愛運".to_string(),
+                    message: "焦らずゆっくりと".to_string(),
+                    icon: "💕".to_string(),
+                },
+                CategoryMessage {
+                    name: "金運".to_string(),
+                    message: "計画的な支出を".to_string(),
+                    icon: "💰".to_string(),
+                },
+                CategoryMessage {
+                    name: "仕事運".to_string(),
+                    message: "ルーティンワークを大切に".to_string(),
+                    icon: "💼".to_string(),
+                },
+                CategoryMessage {
+                    name: "健康運".to_string(),
+                    message: "バランスの取れた生活を".to_string(),
+                    icon: "🏥".to_string(),
+                },
+                CategoryMessage {
+                    name: "対人運".to_string(),
+                    message: "聞き役に徹すると良し".to_string(),
+                    icon: "👥".to_string(),
+                },
+                CategoryMessage {
+                    name: "学業運".to_string(),
+                    message: "焦らず理解を深めて".to_string(),
+                    icon: "📚".to_string(),
+                },
+                CategoryMessage {
+                    name: "勝負運".to_string(),
+                    message: "堅実な選択を".to_string(),
+                    icon: "🎲".to_string(),
+                },
+                CategoryMessage {
+                    name: "ガチャ運".to_string(),
+                    message: "期待値通り".to_string(),
+                    icon: "🎰".to_string(),
+                },
+            ],
+            overall_level: "吉".to_string(),
+            overall_score: 544,
+        };
+
+        assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn test_calculate_fortune_specific_result_bad() {
+        // 凶のテストケース
+        let uuid_str = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+        let result = calculate_fortune(uuid_str).unwrap();
+
+        let expected = FortuneResult {
+            categories: vec![
+                CategoryMessage {
+                    name: "恋愛運".to_string(),
+                    message: "相手の立場を考えて".to_string(),
+                    icon: "💕".to_string(),
+                },
+                CategoryMessage {
+                    name: "金運".to_string(),
+                    message: "無駄遣いに要注意".to_string(),
+                    icon: "💰".to_string(),
+                },
+                CategoryMessage {
+                    name: "仕事運".to_string(),
+                    message: "慎重な行動を心がけて".to_string(),
+                    icon: "💼".to_string(),
+                },
+                CategoryMessage {
+                    name: "健康運".to_string(),
+                    message: "無理は禁物です".to_string(),
+                    icon: "🏥".to_string(),
+                },
+                CategoryMessage {
+                    name: "対人運".to_string(),
+                    message: "発言に注意しましょう".to_string(),
+                    icon: "👥".to_string(),
+                },
+                CategoryMessage {
+                    name: "学業運".to_string(),
+                    message: "集中力が散漫かも".to_string(),
+                    icon: "📚".to_string(),
+                },
+                CategoryMessage {
+                    name: "勝負運".to_string(),
+                    message: "勝負は控えめに".to_string(),
+                    icon: "🎲".to_string(),
+                },
+                CategoryMessage {
+                    name: "ガチャ運".to_string(),
+                    message: "爆死注意".to_string(),
+                    icon: "🎰".to_string(),
+                },
+            ],
+            overall_level: "凶".to_string(),
+            overall_score: 4080,
+        };
+
+        assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn test_calculate_fortune_specific_result_very_bad() {
+        // 大凶のテストケース
+        let uuid_str = "deadbeef-dead-beef-dead-beefdeadbeef";
+        let result = calculate_fortune(uuid_str).unwrap();
+
+        let expected = FortuneResult {
+            categories: vec![
+                CategoryMessage {
+                    name: "恋愛運".to_string(),
+                    message: "冷静になる時間も必要".to_string(),
+                    icon: "💕".to_string(),
+                },
+                CategoryMessage {
+                    name: "金運".to_string(),
+                    message: "節約デー到来".to_string(),
+                    icon: "💰".to_string(),
+                },
+                CategoryMessage {
+                    name: "仕事運".to_string(),
+                    message: "新しいことは避けて".to_string(),
+                    icon: "💼".to_string(),
+                },
+                CategoryMessage {
+                    name: "健康運".to_string(),
+                    message: "健康第一で".to_string(),
+                    icon: "🏥".to_string(),
+                },
+                CategoryMessage {
+                    name: "対人運".to_string(),
+                    message: "必要最小限の会話で".to_string(),
+                    icon: "👥".to_string(),
+                },
+                CategoryMessage {
+                    name: "学業運".to_string(),
+                    message: "焦らずじっくりと".to_string(),
+                    icon: "📚".to_string(),
+                },
+                CategoryMessage {
+                    name: "勝負運".to_string(),
+                    message: "運は味方しない日".to_string(),
+                    icon: "🎲".to_string(),
+                },
+                CategoryMessage {
+                    name: "ガチャ運".to_string(),
+                    message: "爆死確定日".to_string(),
+                    icon: "🎰".to_string(),
+                },
+            ],
+            overall_level: "大凶".to_string(),
+            overall_score: 3296,
+        };
+
+        assert_eq!(result, expected);
+    }
+
+    #[test]
     fn test_fortune_distribution() {
         // 多数のランダムなUUIDで運勢の分布を確認
         use std::collections::HashMap;
