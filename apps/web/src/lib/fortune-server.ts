@@ -62,19 +62,13 @@ async function initWasmNode() {
   }
 
   try {
-    // Node.js環境でのみ使用可能なモジュールを動的インポート
-    const { readFile } = await import("fs/promises");
-    const { join } = await import("path");
-    
-    // WASMパッケージのパスを解決（Node.js用のpkg-nodeを使用）
-    const pkgPath = join(process.cwd(), "../../packages/wasm/pkg-node");
-    
-    // Node.js環境でWASMを動的インポート
-    // wasm-pack build --target nodejs で生成されたJSファイルを使用
-    const wasmModule = await import(
-      /* webpackIgnore: true */
-      `${pkgPath}/uuid_omikuji_wasm.js`
-    );
+    // Node.js環境でWASMをパッケージ名で直接インポート
+    // uuid-omikuji-wasm パッケージは serverComponentsExternalPackages に含まれているため、
+    // 外部依存として扱われ、node_modules から解決される
+    // package.json の main フィールドが pkg/uuid_omikuji_wasm.js を指しているが、
+    // Node.js環境でも動作する（wasm-pack の nodejs ターゲットと web ターゲットは互換性がある）
+    // @ts-ignore - 動的インポートの型チェックをスキップ
+    const wasmModule = await import("uuid-omikuji-wasm");
 
     wasmModuleCache = wasmModule;
     console.log("WASM module initialized on server (Node.js target)");
