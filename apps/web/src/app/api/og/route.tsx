@@ -79,44 +79,26 @@ export async function GET(request: NextRequest) {
             height: "100%",
             width: "100%",
             display: "flex",
-            flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
             background: "#FAF7F0",
             fontFamily: "serif",
-            position: "relative",
+            padding: "80px",
           }}
         >
-          {/* 和紙テクスチャ風の背景パターン */}
+          {/* メインカード - 結果画面のファーストビューと同じ */}
           <div
             style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundImage:
-                "radial-gradient(circle at 25% 25%, rgba(210, 180, 140, 0.08) 0%, transparent 50%), " +
-                "radial-gradient(circle at 75% 75%, rgba(210, 180, 140, 0.08) 0%, transparent 50%)",
-            }}
-          />
-
-          {/* 外枠 - 木枠風 */}
-          <div
-            style={{
-              position: "absolute",
-              top: 40,
-              left: 40,
-              right: 40,
-              bottom: 40,
-              border: "16px solid #D2691E",
-              borderRadius: 24,
-              background: "rgba(255, 255, 255, 0.95)",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              justifyContent: "center",
-              padding: "60px",
+              background: "rgba(255, 255, 255, 0.95)",
+              borderRadius: 24,
+              border: "16px solid #D2691E",
+              padding: "60px 80px",
+              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.15)",
+              width: "100%",
+              maxWidth: "900px",
             }}
           >
             {/* 御神託ヘッダー */}
@@ -127,17 +109,18 @@ export async function GET(request: NextRequest) {
                 marginBottom: 40,
               }}
             >
-              <span style={{ fontSize: 56, marginRight: 20 }}>🌸</span>
+              <span style={{ fontSize: 48 }}>🌸</span>
               <span
                 style={{
-                  fontSize: 56,
+                  fontSize: 52,
                   fontWeight: "bold",
                   color: "#8B4513",
+                  margin: "0 20px",
                 }}
               >
                 御神託
               </span>
-              <span style={{ fontSize: 56, marginLeft: 20 }}>🌸</span>
+              <span style={{ fontSize: 48 }}>🌸</span>
             </div>
 
             {/* 運勢カード */}
@@ -145,19 +128,18 @@ export async function GET(request: NextRequest) {
               style={{
                 display: "flex",
                 background: style.cardBg,
-                padding: "48px 96px",
+                padding: "48px 80px",
                 borderRadius: 16,
-                marginBottom: 32,
+                marginBottom: 40,
               }}
             >
               <div
                 style={{
-                  fontSize: 180,
+                  fontSize: 140,
                   fontWeight: "bold",
                   color: style.text,
                   textShadow: "3px 3px 6px rgba(139, 69, 19, 0.2)",
                   fontFamily: "serif",
-                  letterSpacing: "4px",
                 }}
               >
                 {fortuneLevel}
@@ -170,16 +152,16 @@ export async function GET(request: NextRequest) {
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                background: "rgba(255, 243, 224, 0.5)",
-                padding: "16px 48px",
+                background: "rgba(254, 243, 199, 0.5)",
+                padding: "20px 60px",
                 borderRadius: 12,
                 border: "8px solid #D2691E",
               }}
             >
               <div
                 style={{
-                  fontSize: 24,
-                  fontWeight: "bold",
+                  fontSize: 22,
+                  fontWeight: 600,
                   color: "#8B4513",
                   marginBottom: 8,
                 }}
@@ -188,7 +170,7 @@ export async function GET(request: NextRequest) {
               </div>
               <div
                 style={{
-                  fontSize: 20,
+                  fontSize: 18,
                   fontFamily: "monospace",
                   color: "#6B5D4F",
                 }}
