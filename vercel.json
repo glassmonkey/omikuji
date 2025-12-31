@@ -1,5 +1,5 @@
 {
-  "buildCommand": "bash ./scripts/vercel-build.sh",
+  "buildCommand": "if [ -f ./scripts/vercel-build.sh ]; then bash ./scripts/vercel-build.sh; else bash ./scripts/install-rust.sh && pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build; fi",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
   "framework": "nextjs",

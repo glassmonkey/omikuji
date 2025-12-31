@@ -7,11 +7,23 @@ set -euo pipefail
 # このスクリプトは、Vercel環境でのビルドプロセス全体を管理します。
 # =============================================================================
 
+# スクリプトのディレクトリを取得
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "🏗️  Vercel Build Process"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+echo "📂 Working directories:"
+echo "   Script: $SCRIPT_DIR"
+echo "   Project root: $PROJECT_ROOT"
+echo "   Current: $(pwd)"
 
 BUILD_START=$(date +%s)
+
+# プロジェクトルートに移動
+cd "$PROJECT_ROOT"
 
 # -----------------------------------------------------------------------------
 # Step 1: Rust & wasm-pack のセットアップ
@@ -22,11 +34,16 @@ echo "📦 Step 1/3: Setting up Rust toolchain..."
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 RUST_START=$(date +%s)
-bash ./scripts/install-rust.sh
+bash "$SCRIPT_DIR/install-rust.sh"
 RUST_END=$(date +%s)
 RUST_TIME=$((RUST_END - RUST_START))
 
 echo "✓ Rust setup completed in ${RUST_TIME}s"
+
+# Rustの環境変数を確実に設定
+export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+export PATH="$CARGO_HOME/bin:$PATH"
 
 # -----------------------------------------------------------------------------
 # Step 2: WASM パッケージのビルド
@@ -39,8 +56,9 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 WASM_START=$(date +%s)
 
 # WASMパッケージディレクトリに移動
-cd packages/wasm
+cd "$PROJECT_ROOT/packages/wasm"
 
+echo "   Current directory: $(pwd)"
 echo "   Building for web target..."
 if wasm-pack build --target web --out-dir pkg --release; then
     echo "   ✓ Web target built successfully"
@@ -60,12 +78,16 @@ fi
 # ビルド成果物の確認
 echo ""
 echo "   📊 Build artifacts:"
-echo "   Web package:"
-ls -lh pkg/*.wasm 2>/dev/null | awk '{print "     - " $9 " (" $5 ")"}'
-echo "   Node.js package:"
-ls -lh pkg-node/*.wasm 2>/dev/null | awk '{print "     - " $9 " (" $5 ")"}'
+if [ -d "pkg" ]; then
+    echo "   Web package:"
+    ls -lh pkg/*.wasm 2>/dev/null | awk '{print "     - " $9 " (" $5 ")"}' || echo "     (no .wasm files found)"
+fi
+if [ -d "pkg-node" ]; then
+    echo "   Node.js package:"
+    ls -lh pkg-node/*.wasm 2>/dev/null | awk '{print "     - " $9 " (" $5 ")"}' || echo "     (no .wasm files found)"
+fi
 
-cd ../..
+cd "$PROJECT_ROOT"
 
 WASM_END=$(date +%s)
 WASM_TIME=$((WASM_END - WASM_START))
