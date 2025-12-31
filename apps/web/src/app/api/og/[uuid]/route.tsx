@@ -40,9 +40,9 @@ const fortuneStyles: Record<
 /**
  * UUIDから運勢レベルを計算（WASMを使用）
  */
-async function calculateFortuneLevel(uuid: string, baseUrl?: string): Promise<FortuneLevel> {
+async function calculateFortuneLevel(uuid: string): Promise<FortuneLevel> {
   try {
-    const result = await calculateFortune(uuid, baseUrl);
+    const result = await calculateFortune(uuid);
     
     if (!result || typeof result.overall_level !== 'string') {
       throw new Error("Invalid fortune result");
@@ -84,11 +84,8 @@ export async function GET(
       return new Response("Invalid UUID format", { status: 400 });
     }
 
-    // Edge Runtimeでは絶対URLが必要なため、リクエストのURLからベースURLを取得
-    const baseUrl = new URL(request.url).origin;
-
     // 運勢を計算（WASMを使用）
-    const fortuneLevel = await calculateFortuneLevel(uuid, baseUrl);
+    const fortuneLevel = await calculateFortuneLevel(uuid);
     const style = fortuneStyles[fortuneLevel];
 
     return new ImageResponse(
