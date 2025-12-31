@@ -9,40 +9,30 @@ const OG_HEIGHT = 630;
 
 type FortuneLevel = "大吉" | "中吉" | "吉" | "凶" | "大凶";
 
-// 運勢レベルに応じた和風の色とグラデーション
+// 運勢レベルに応じた色とグラデーション（ResultClientと同じスタイル）
 const fortuneStyles: Record<
   FortuneLevel,
-  { bg: string; cardBg: string; text: string; emoji: string }
+  { cardBg: string; text: string }
 > = {
   大吉: {
-    bg: "linear-gradient(135deg, #FAF7F0 0%, #FFF8DC 100%)",
-    cardBg: "linear-gradient(135deg, #FFD700 0%, #FFC107 50%, #FFD700 100%)",
+    cardBg: "linear-gradient(135deg, #facc15 0%, #fde047 50%, #fbbf24 100%)",
     text: "#78350f",
-    emoji: "🌟",
   },
   中吉: {
-    bg: "linear-gradient(135deg, #FAF7F0 0%, #FFF8DC 100%)",
-    cardBg: "linear-gradient(135deg, #FFA726 0%, #FFB74D 50%, #FFA726 100%)",
-    text: "#E65100",
-    emoji: "✨",
+    cardBg: "linear-gradient(135deg, #fdba74 0%, #fcd34d 50%, #fdba74 100%)",
+    text: "#9a3412",
   },
   吉: {
-    bg: "linear-gradient(135deg, #FAF7F0 0%, #FFF8DC 100%)",
-    cardBg: "linear-gradient(135deg, #81C784 0%, #AED581 50%, #81C784 100%)",
-    text: "#1B5E20",
-    emoji: "🎋",
+    cardBg: "linear-gradient(135deg, #bbf7d0 0%, #d9f99d 50%, #bbf7d0 100%)",
+    text: "#14532d",
   },
   凶: {
-    bg: "linear-gradient(135deg, #FAF7F0 0%, #FFF8DC 100%)",
-    cardBg: "linear-gradient(135deg, #BDBDBD 0%, #E0E0E0 50%, #BDBDBD 100%)",
-    text: "#424242",
-    emoji: "🌙",
+    cardBg: "linear-gradient(135deg, #d1d5db 0%, #e5e7eb 50%, #d1d5db 100%)",
+    text: "#374151",
   },
   大凶: {
-    bg: "linear-gradient(135deg, #FAF7F0 0%, #FFF8DC 100%)",
-    cardBg: "linear-gradient(135deg, #9E9E9E 0%, #BDBDBD 50%, #9E9E9E 100%)",
-    text: "#212121",
-    emoji: "💀",
+    cardBg: "linear-gradient(135deg, #9ca3af 0%, #d1d5db 50%, #94a3b8 100%)",
+    text: "#4b5563",
   },
 };
 
@@ -92,12 +82,12 @@ export async function GET(request: NextRequest) {
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            background: style.bg,
+            background: "#FAF7F0",
             fontFamily: "serif",
             position: "relative",
           }}
         >
-          {/* 和紙のテクスチャ風背景パターン */}
+          {/* 和紙テクスチャ風の背景パターン */}
           <div
             style={{
               position: "absolute",
@@ -105,132 +95,106 @@ export async function GET(request: NextRequest) {
               left: 0,
               right: 0,
               bottom: 0,
-              background:
-                "radial-gradient(circle at 20% 50%, rgba(240, 230, 210, 0.3) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(235, 220, 195, 0.2) 0%, transparent 50%)",
+              backgroundImage:
+                "radial-gradient(circle at 25% 25%, rgba(210, 180, 140, 0.08) 0%, transparent 50%), " +
+                "radial-gradient(circle at 75% 75%, rgba(210, 180, 140, 0.08) 0%, transparent 50%)",
             }}
           />
 
-          {/* 木枠の装飾 */}
+          {/* 外枠 - 木枠風 */}
           <div
             style={{
               position: "absolute",
-              top: 30,
-              left: 30,
-              right: 30,
-              bottom: 30,
-              border: "12px solid #8B4513",
-              borderRadius: 20,
-              boxShadow: "inset 0 0 30px rgba(139, 69, 19, 0.1)",
-            }}
-          />
-
-          {/* コンテンツ */}
-          <div
-            style={{
+              top: 40,
+              left: 40,
+              right: 40,
+              bottom: 40,
+              border: "16px solid #D2691E",
+              borderRadius: 24,
+              background: "rgba(255, 255, 255, 0.95)",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              zIndex: 1,
+              padding: "60px",
             }}
           >
-            {/* 鳥居 */}
-            <div
-              style={{
-                fontSize: 80,
-                marginBottom: 20,
-              }}
-            >
-              ⛩️
-            </div>
-
-            {/* タイトル */}
-            <div
-              style={{
-                fontSize: 64,
-                fontWeight: "bold",
-                color: "#C62828",
-                marginBottom: 30,
-                textShadow: "3px 3px 6px rgba(139, 69, 19, 0.3)",
-              }}
-            >
-              UUID おみくじ
-            </div>
-
-            {/* 御神籤カード */}
+            {/* 御神託ヘッダー */}
             <div
               style={{
                 display: "flex",
-                flexDirection: "column",
                 alignItems: "center",
-                background: style.cardBg,
-                padding: "40px 80px",
-                borderRadius: 20,
-                border: "8px solid #D2691E",
-                boxShadow:
-                  "0 10px 30px rgba(139, 69, 19, 0.3), inset 0 0 60px rgba(255, 248, 220, 0.3)",
-                marginBottom: 30,
+                marginBottom: 40,
               }}
             >
-              {/* 御神託ラベル */}
-              <div
+              <span style={{ fontSize: 56, marginRight: 20 }}>🌸</span>
+              <span
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  marginBottom: 20,
+                  fontSize: 56,
+                  fontWeight: "bold",
+                  color: "#8B4513",
                 }}
               >
-                <span style={{ fontSize: 40, marginRight: 15 }}>🌸</span>
-                <span
-                  style={{
-                    fontSize: 36,
-                    fontWeight: "bold",
-                    color: "#8B4513",
-                  }}
-                >
-                  御神託
-                </span>
-                <span style={{ fontSize: 40, marginLeft: 15 }}>🌸</span>
-              </div>
+                御神託
+              </span>
+              <span style={{ fontSize: 56, marginLeft: 20 }}>🌸</span>
+            </div>
 
-              {/* 絵文字 */}
+            {/* 運勢カード */}
+            <div
+              style={{
+                display: "flex",
+                background: style.cardBg,
+                padding: "48px 96px",
+                borderRadius: 16,
+                marginBottom: 32,
+              }}
+            >
               <div
                 style={{
-                  fontSize: 80,
-                  marginBottom: 20,
-                }}
-              >
-                {style.emoji}
-              </div>
-
-              {/* 運勢レベル */}
-              <div
-                style={{
-                  fontSize: 160,
+                  fontSize: 180,
                   fontWeight: "bold",
                   color: style.text,
-                  textShadow: "4px 4px 8px rgba(139, 69, 19, 0.2)",
-                  letterSpacing: "8px",
+                  textShadow: "3px 3px 6px rgba(139, 69, 19, 0.2)",
+                  fontFamily: "serif",
+                  letterSpacing: "4px",
                 }}
               >
                 {fortuneLevel}
               </div>
             </div>
 
-            {/* UUID（短縮版） */}
+            {/* UUIDボックス */}
             <div
               style={{
                 display: "flex",
-                fontSize: 24,
-                color: "#8B4513",
-                fontFamily: "monospace",
-                background: "rgba(210, 180, 140, 0.3)",
-                padding: "12px 30px",
-                borderRadius: 10,
-                border: "3px solid #D2691E",
+                flexDirection: "column",
+                alignItems: "center",
+                background: "rgba(255, 243, 224, 0.5)",
+                padding: "16px 48px",
+                borderRadius: 12,
+                border: "8px solid #D2691E",
               }}
             >
-              {uuid.substring(0, 8)}...{uuid.substring(uuid.length - 8)}
+              <div
+                style={{
+                  fontSize: 24,
+                  fontWeight: "bold",
+                  color: "#8B4513",
+                  marginBottom: 8,
+                }}
+              >
+                あなたの UUID
+              </div>
+              <div
+                style={{
+                  fontSize: 20,
+                  fontFamily: "monospace",
+                  color: "#6B5D4F",
+                }}
+              >
+                {uuid}
+              </div>
             </div>
           </div>
         </div>
