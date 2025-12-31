@@ -1,5 +1,5 @@
 {
-  "buildCommand": "if [ -f ./scripts/vercel-build.sh ]; then bash ./scripts/vercel-build.sh; else bash ./scripts/install-rust.sh && pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build; fi",
+  "buildCommand": "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal --no-modify-path && export PATH=\"$HOME/.cargo/bin:$PATH\" && rustup target add wasm32-unknown-unknown && curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh && pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
   "framework": "nextjs",
