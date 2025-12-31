@@ -3,6 +3,10 @@ import { NextRequest } from "next/server";
 
 export const runtime = "edge";
 
+// Edge Runtime用のWASMモジュールをインポート
+// @ts-expect-error - Edge Runtime用のWASMモジュール
+import initWasm, { calculate_fortune } from "@/lib/wasm-edge";
+
 // OG画像のサイズ
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
@@ -36,61 +40,32 @@ const fortuneStyles: Record<
   },
 };
 
-// WASMモジュールのキャッシュ（Edge Runtime用）
-interface FortuneResult {
-  overall_level: string;
-  overall_score: number;
-  categories: Array<{
-    name: string;
-    message: string;
-    icon: string;
-  }>;
-}
-
-interface WasmModule {
-  calculate_fortune: (uuid: string) => FortuneResult;
-  default?: () => Promise<void>;
-}
-
-let wasmModuleCache: WasmModule | null = null;
+// WASMモジュールの初期化フラグ
 let wasmInitialized = false;
 
 /**
- * Edge RuntimeでWASMモジュールを初期化
+ * WASMモジュールを初期化（Edge Runtime用）
  */
-async function initWasmEdge(): Promise<WasmModule> {
-  if (wasmModuleCache && wasmInitialized) {
-    return wasmModuleCache;
-  }
-
-  try {
-    // Edge RuntimeでWASMを動的インポート
-    // wasm-pack build --target web で生成されたモジュールを使用
-    const wasmModule = (await import("uuid-omikuji-wasm")) as unknown as WasmModule;
+async function ensureWasmInitialized(request: NextRequest) {
+  if (!wasmInitialized) {
+    // Edge Runtimeでは、リクエストヘッダーからベースURLを取得
+    const url = new URL(request.url);
+    const baseUrl = `${url.protocol}//${url.host}`;
+    const wasmUrl = `${baseUrl}/wasm/uuid_omikuji_wasm_bg.wasm`;
     
-    // webターゲットの場合、初期化が必要
-    if (!wasmInitialized && typeof wasmModule.default === 'function') {
-      await wasmModule.default();
-      wasmInitialized = true;
-    }
-    
-    wasmModuleCache = wasmModule;
-    return wasmModule;
-  } catch (error) {
-    console.error("Failed to initialize WASM on Edge Runtime:", error);
-    throw error;
+    await initWasm(wasmUrl);
+    wasmInitialized = true;
   }
 }
 
 /**
  * UUIDから運勢レベルを計算（WASMを使用）
  */
-async function calculateFortuneLevel(uuid: string): Promise<FortuneLevel> {
-  const wasm = await initWasmEdge();
-  
+async function calculateFortuneLevel(uuid: string, request: NextRequest): Promise<FortuneLevel> {
   try {
-    // WASMのcalculate_fortuneはResult<JsValue, JsValue>を返す
-    const result = wasm.calculate_fortune(uuid);
+    await ensureWasmInitialized(request);
+    
+    const result = calculate_fortune(uuid);
     
     if (!result || typeof result.overall_level !== 'string') {
       throw new Error("Invalid fortune result");
@@ -98,7 +73,7 @@ async function calculateFortuneLevel(uuid: string): Promise<FortuneLevel> {
     
     return result.overall_level as FortuneLevel;
   } catch (error) {
-    console.error("WASM calculate_fortune error:", error);
+    console.error("Failed to calculate fortune:", error);
     const errorMessage = error instanceof Error ? error.message : String(error);
     throw new Error(`Failed to calculate fortune: ${errorMessage}`);
   }
@@ -111,7 +86,7 @@ type RouteParams = {
 };
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: RouteParams
 ) {
   try {
@@ -129,7 +104,7 @@ export async function GET(
     }
 
     // 運勢を計算（WASMを使用）
-    const fortuneLevel = await calculateFortuneLevel(uuid);
+    const fortuneLevel = await calculateFortuneLevel(uuid, request);
     const style = fortuneStyles[fortuneLevel];
 
     return new ImageResponse(
