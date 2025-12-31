@@ -25,10 +25,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // client=1パラメータがあってもOGPのために計算は実行
   const fortune = await calculateFortune(uuid);
 
-  // ベースURLの生成（Vercel環境変数を正しく処理）
-  const baseUrl = process.env.VERCEL_URL 
-    ? `https://${process.env.VERCEL_URL}` 
-    : process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+  // ベースURLの生成（本番環境と開発環境を適切に処理）
+  // 優先順位: NEXT_PUBLIC_BASE_URL > VERCEL_PROJECT_PRODUCTION_URL > VERCEL_URL > localhost
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL 
+    ? process.env.NEXT_PUBLIC_BASE_URL
+    : process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000";
 
   const ogImageUrl = `${baseUrl}/api/og?uuid=${uuid}`;
   const resultUrl = `${baseUrl}/result/${uuid}`;
