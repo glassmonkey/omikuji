@@ -97,7 +97,7 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
     const text = `UUIDおみくじで総合運 ${fortune.overall_level} でした！`;
     const hashtags = "UUIDおみくじ"; // ハッシュタグを追加
     window.open(
-      `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=${encodeURIComponent(hashtags)}`,
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=${encodeURIComponent(hashtags)}`,
       "_blank"
     );
   };
