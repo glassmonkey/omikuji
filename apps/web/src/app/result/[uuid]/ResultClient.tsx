@@ -95,8 +95,9 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
     // シェアされたURLから直接アクセスする人はSSRで結果を取得する
     const url = `${window.location.origin}/result/${uuid}`;
     const text = `UUID おみくじで総合運 ${fortune.overall_level} でした！`;
+    const hashtags = "UUIDクジ"; // ハッシュタグを追加
     window.open(
-      `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
+      `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=${encodeURIComponent(hashtags)}`,
       "_blank"
     );
   };
