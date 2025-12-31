@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import Footer from "@/components/Footer";
 
 const baseUrl = process.env.VERCEL_URL 
   ? `https://${process.env.VERCEL_URL}` 
@@ -9,6 +10,10 @@ export const metadata: Metadata = {
   title: "UUID おみくじ - UUID Omikuji",
   description: "UUIDで運勢を占うジョークサイト。あなたのUUIDは今日どんな運勢？",
   keywords: ["UUID", "おみくじ", "占い", "fortune", "joke"],
+  icons: {
+    icon: '/icon',
+    apple: '/apple-icon',
+  },
   openGraph: {
     title: "UUID おみくじ - UUID Omikuji",
     description: "UUIDで運勢を占うジョークサイト。あなたのUUIDは今日どんな運勢？",
@@ -31,8 +36,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body className="antialiased min-h-screen bg-washi">
-        {children}
+      <body className="antialiased min-h-screen bg-washi flex flex-col">
+        <main className="flex-grow">{children}</main>
+        <Footer />
       </body>
     </html>
   );
