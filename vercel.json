@@ -1,9 +1,8 @@
 {
-  "buildCommand": "cd ../.. && pnpm --filter web build",
+  "buildCommand": "pnpm build",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
-  "framework": "nextjs",
-  "outputDirectory": ".next"
+  "outputDirectory": "apps/web/.next"
 }
 
 
