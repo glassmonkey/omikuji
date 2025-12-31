@@ -4,7 +4,7 @@
  * このモジュールはServer Components/SSRで使用されます。
  * Node.js環境でWASMを直接実行し、OGP生成やSSRに使用します。
  * 
- * クライアントサイド（ブラウザ）では @/lib/wasm を使用してください。
+ * クライアントサイド（ブラウザ）では @/lib/fortune-client を使用してください。
  */
 
 import { readFile } from "fs/promises";
@@ -34,30 +34,18 @@ async function initWasmServer() {
   }
 
   try {
-    // WASMパッケージのパスを解決
-    const pkgPath = join(process.cwd(), "../../packages/wasm/pkg");
+    // WASMパッケージのパスを解決（Node.js用のpkg-nodeを使用）
+    const pkgPath = join(process.cwd(), "../../packages/wasm/pkg-node");
     
     // Node.js環境でWASMを動的インポート
-    // wasm-bindgenが生成したJSファイルを使用
+    // wasm-pack build --target nodejs で生成されたJSファイルを使用
     const wasmModule = await import(
       /* webpackIgnore: true */
       `${pkgPath}/uuid_omikuji_wasm.js`
     );
 
-    // WASMバイナリを読み込み
-    const wasmPath = join(pkgPath, "uuid_omikuji_wasm_bg.wasm");
-    const wasmBuffer = await readFile(wasmPath);
-    
-    // WebAssembly.instantiateを使用してモジュールを初期化
-    const wasmBinary = new Uint8Array(wasmBuffer);
-    
-    // wasm-bindgenのinitメソッドを呼び出してWASMを初期化
-    if (wasmModule.default) {
-      await wasmModule.default(wasmBinary);
-    }
-
     wasmModuleCache = wasmModule;
-    console.log("WASM module initialized on server");
+    console.log("WASM module initialized on server (Node.js target)");
     return wasmModule;
   } catch (error) {
     console.error("Failed to initialize WASM on server:", error);

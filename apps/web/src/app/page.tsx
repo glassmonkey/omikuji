@@ -68,9 +68,6 @@ function OmikujiContent() {
           </p>
         </div>
 
-        <div className="mt-6 text-center text-sm" style={{ color: '#8B4513' }}>
-          <p className="font-medium">技術の神様 🦀 WebAssembly × Next.js</p>
-        </div>
       </div>
     </main>
   );

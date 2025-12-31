@@ -47,12 +47,13 @@ const fortunes: Record<FortuneLevel, { message: string; color: string; bgColor: 
 
 interface ResultClientProps {
   uuid: string;
-  fortune: FortuneResult;
+  serverFortune: FortuneResult;
 }
 
-export default function ResultClient({ uuid, fortune }: ResultClientProps) {
+export default function ResultClient({ uuid, serverFortune }: ResultClientProps) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
+  const fortune = serverFortune;
 
   const processFortuneResult = (
     level: string
@@ -225,9 +226,6 @@ export default function ResultClient({ uuid, fortune }: ResultClientProps) {
           </p>
         </div>
 
-        <div className="mt-6 text-center text-sm" style={{ color: '#8B4513' }}>
-          <p className="font-medium">技術の神様 🦀 WebAssembly × Next.js</p>
-        </div>
       </div>
     </main>
   );

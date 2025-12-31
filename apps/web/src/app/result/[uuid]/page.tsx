@@ -8,7 +8,7 @@ type Props = {
   searchParams: { [key: string]: string | string[] | undefined };
 };
 
-// 動的メタデータの生成
+// 動的メタデータの生成（OGP/SEO対応）
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { uuid } = params;
   
@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   // サーバーサイドで運勢を計算（WASM使用）
+  // OGPとメタデータ生成のために必要
   const fortune = await calculateFortune(uuid);
 
   const baseUrl = process.env.VERCEL_URL 
@@ -66,9 +67,11 @@ export default async function ResultPage({ params }: Props) {
     notFound();
   }
 
-  // サーバーサイドで運勢を計算（WASM使用）
+  // 直接アクセスの場合: サーバーサイドで運勢を計算（SSR）
+  // トップページからの遷移の場合: クライアント側で計算（CSR）
+  // → クライアント側で判定して処理を分ける
   const fortune = await calculateFortune(uuid);
 
-  return <ResultClient uuid={uuid} fortune={fortune} />;
+  return <ResultClient uuid={uuid} serverFortune={fortune} />;
 }
 
