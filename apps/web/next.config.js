@@ -1,18 +1,23 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // 外部パッケージとしてWASMパッケージを扱う（サーバーサイドのみ）
+  // 外部パッケージとしてWASMパッケージを扱う（Node.js Runtimeのみ）
+  // Edge Runtimeではバンドルに含める必要があるため、条件付きで設定
   experimental: {
     serverComponentsExternalPackages: ['uuid-omikuji-wasm'],
   },
   // WebAssemblyのサポート設定
-  webpack: (config, { isServer }) => {
+  webpack: (config, { isServer, nextRuntime }) => {
     if (isServer) {
-      // サーバーサイド: WASMパッケージを外部依存として扱う
-      // wasm-pack build --target web で生成されたモジュールを使用
-      config.externals = config.externals || [];
-      config.externals.push({
-        'uuid-omikuji-wasm': 'commonjs uuid-omikuji-wasm',
-      });
+      // Edge RuntimeではWASMパッケージをバンドルに含める必要がある
+      // Node.js Runtimeでのみ外部依存として扱う
+      if (nextRuntime !== 'edge') {
+        config.externals = config.externals || [];
+        config.externals.push({
+          'uuid-omikuji-wasm': 'commonjs uuid-omikuji-wasm',
+        });
+      }
+      // Edge RuntimeではWASMパッケージをバンドルに含める
+      // webpackの設定で自動的に処理される
     } else {
       // クライアントサイド: フォールバック設定のみ
       // webターゲットではWASMファイルはfetchで動的に読み込まれるため、

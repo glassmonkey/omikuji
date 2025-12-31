@@ -1,8 +1,8 @@
 import { ImageResponse } from "@vercel/og";
 import { NextRequest } from "next/server";
-import { calculateFortune } from "@/lib/fortune-server";
+import { calculateFortune } from "@/lib/fortune-edge";
 
-export const runtime = "nodejs";
+export const runtime = "edge";
 
 // OG画像のサイズ
 const OG_WIDTH = 1200;
