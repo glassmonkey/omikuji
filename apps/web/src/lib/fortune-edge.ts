@@ -3,9 +3,16 @@
  * 
  * Edge Runtimeでは動的インポートが制限されているため、
  * 静的インポートを使用してWASMを初期化します。
+ * 
+ * Vercel公式ドキュメントに従い、?moduleサフィックスでWASMをインポート:
+ * https://vercel.com/docs/functions/runtimes/wasm
  */
 
-import initWasmModule, { calculate_fortune } from "uuid-omikuji-wasm";
+// @ts-expect-error - Edge RuntimeでWASMを?module構文でインポート
+// Vercel公式ドキュメントに従い、?moduleサフィックスでWASMをインポート
+// https://vercel.com/docs/functions/runtimes/wasm
+import wasmModule from "./uuid_omikuji_wasm_bg.wasm?module";
+import { initSync, calculate_fortune } from "uuid-omikuji-wasm";
 
 export interface CategoryMessage {
   name: string;
@@ -24,16 +31,19 @@ let wasmInitialized = false;
 
 /**
  * Edge Runtime環境でWASMモジュールを初期化
- * パッケージ内のWASMファイルを自動解決
+ * Vercel公式ドキュメントに従い、?moduleでインポートしたWASMモジュールを使用
+ * https://vercel.com/docs/functions/runtimes/wasm
  */
-async function initWasmEdge() {
+function initWasmEdge() {
   if (wasmInitialized) {
     return;
   }
 
   try {
-    console.log("[Edge Runtime] Initializing WASM module...");
-    await initWasmModule();
+    console.log("[Edge Runtime] Initializing WASM module with ?module import...");
+    // initSyncはWebAssembly.Moduleを受け取る
+    // ?moduleでインポートしたモジュールを直接渡す
+    initSync(wasmModule);
     wasmInitialized = true;
     console.log("[Edge Runtime] WASM module initialized successfully");
   } catch (error) {
@@ -68,8 +78,8 @@ export async function calculateFortune(uuid: string): Promise<FortuneResult> {
   }
 
   try {
-    // WASMモジュールを初期化（パッケージ内のWASMファイルを自動解決）
-    await initWasmEdge();
+    // WASMモジュールを初期化（?moduleでインポートしたWASMモジュールを使用）
+    initWasmEdge();
 
     // WASMの関数を呼び出して運勢を計算
     const result = calculate_fortune(uuid);

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "prebuild": "node -e \"const fs = require('fs'); const path = require('path'); const src = path.join(__dirname, '../../packages/wasm/pkg/uuid_omikuji_wasm_bg.wasm'); const dest = path.join(__dirname, 'src/lib/uuid_omikuji_wasm_bg.wasm'); if (fs.existsSync(src)) { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.copyFileSync(src, dest); console.log('✓ Copied WASM file for Edge Runtime'); } else { console.warn('⚠ WASM file not found:', src); }\"",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

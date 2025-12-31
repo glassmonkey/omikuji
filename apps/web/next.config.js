@@ -7,6 +7,13 @@ const nextConfig = {
   },
   // WebAssemblyのサポート設定
   webpack: (config, { isServer, nextRuntime }) => {
+    // Edge RuntimeでWASMの?module構文をサポート
+    // https://vercel.com/docs/functions/runtimes/wasm
+    config.experiments = {
+      ...config.experiments,
+      asyncWebAssembly: true,
+    };
+
     if (isServer) {
       // Edge RuntimeではWASMパッケージをバンドルに含める必要がある
       // Node.js Runtimeでのみ外部依存として扱う

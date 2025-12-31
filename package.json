@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "pnpm --filter web dev",
-    "build": "pnpm --filter web build",
+    "build": "pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build",
     "build:all": "pnpm --filter uuid-omikuji-wasm build && pnpm --filter web build",
     "vercel-build": "bash ./scripts/vercel-build.sh",
     "debug-env": "bash ./scripts/debug-env.sh",
