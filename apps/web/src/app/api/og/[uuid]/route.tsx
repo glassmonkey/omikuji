@@ -36,20 +36,72 @@ const fortuneStyles: Record<
   },
 };
 
-// UUIDから運勢を簡易計算（サーバーサイドでWASMを使わない簡易版）
-function calculateSimpleFortune(uuid: string): FortuneLevel {
-  // UUIDの各文字のコードポイントを合計
-  const sum = uuid.split("").reduce((acc, char) => {
-    return acc + char.charCodeAt(0);
-  }, 0);
+// WASMモジュールのキャッシュ（Edge Runtime用）
+interface FortuneResult {
+  overall_level: string;
+  overall_score: number;
+  categories: Array<{
+    name: string;
+    message: string;
+    icon: string;
+  }>;
+}
 
-  // 5段階に分割
-  const normalized = sum % 100;
-  if (normalized >= 80) return "大吉";
-  if (normalized >= 60) return "中吉";
-  if (normalized >= 40) return "吉";
-  if (normalized >= 20) return "凶";
-  return "大凶";
+interface WasmModule {
+  calculate_fortune: (uuid: string) => FortuneResult;
+  default?: () => Promise<void>;
+}
+
+let wasmModuleCache: WasmModule | null = null;
+let wasmInitialized = false;
+
+/**
+ * Edge RuntimeでWASMモジュールを初期化
+ */
+async function initWasmEdge(): Promise<WasmModule> {
+  if (wasmModuleCache && wasmInitialized) {
+    return wasmModuleCache;
+  }
+
+  try {
+    // Edge RuntimeでWASMを動的インポート
+    // wasm-pack build --target web で生成されたモジュールを使用
+    const wasmModule = (await import("uuid-omikuji-wasm")) as unknown as WasmModule;
+    
+    // webターゲットの場合、初期化が必要
+    if (!wasmInitialized && typeof wasmModule.default === 'function') {
+      await wasmModule.default();
+      wasmInitialized = true;
+    }
+    
+    wasmModuleCache = wasmModule;
+    return wasmModule;
+  } catch (error) {
+    console.error("Failed to initialize WASM on Edge Runtime:", error);
+    throw error;
+  }
+}
+
+/**
+ * UUIDから運勢レベルを計算（WASMを使用）
+ */
+async function calculateFortuneLevel(uuid: string): Promise<FortuneLevel> {
+  const wasm = await initWasmEdge();
+  
+  try {
+    // WASMのcalculate_fortuneはResult<JsValue, JsValue>を返す
+    const result = wasm.calculate_fortune(uuid);
+    
+    if (!result || typeof result.overall_level !== 'string') {
+      throw new Error("Invalid fortune result");
+    }
+    
+    return result.overall_level as FortuneLevel;
+  } catch (error) {
+    console.error("WASM calculate_fortune error:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to calculate fortune: ${errorMessage}`);
+  }
 }
 
 type RouteParams = {
@@ -59,7 +111,7 @@ type RouteParams = {
 };
 
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: RouteParams
 ) {
   try {
@@ -76,8 +128,8 @@ export async function GET(
       return new Response("Invalid UUID format", { status: 400 });
     }
 
-    // 運勢を計算
-    const fortuneLevel = calculateSimpleFortune(uuid);
+    // 運勢を計算（WASMを使用）
+    const fortuneLevel = await calculateFortuneLevel(uuid);
     const style = fortuneStyles[fortuneLevel];
 
     return new ImageResponse(

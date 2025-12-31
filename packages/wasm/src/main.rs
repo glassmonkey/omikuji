@@ -39,22 +39,22 @@ fn main() {
         Commands::New => {
             let uuid = Uuid::new_v4();
             let uuid_str = uuid.to_string();
-            println!("🎴 生成されたUUID: {}", uuid_str);
+            println!("🎴 生成されたUUID: {uuid_str}");
             println!();
             
             match calculate_fortune(&uuid_str) {
                 Ok(result) => print_fortune_result(&result),
-                Err(e) => eprintln!("❌ エラー: {}", e),
+                Err(e) => eprintln!("❌ エラー: {e}"),
             }
         }
         Commands::Fortune { uuid } => {
             match calculate_fortune(&uuid) {
                 Ok(result) => {
-                    println!("🎴 UUID: {}", uuid);
+                    println!("🎴 UUID: {uuid}");
                     println!();
                     print_fortune_result(&result);
                 }
-                Err(e) => eprintln!("❌ エラー: {}", e),
+                Err(e) => eprintln!("❌ エラー: {e}"),
             }
         }
         Commands::Info { uuid } => {
@@ -65,7 +65,7 @@ fn main() {
                     let bytes_hex: Vec<String> = parsed_uuid
                         .as_bytes()
                         .iter()
-                        .map(|b| format!("{:02x}", b))
+                        .map(|b| format!("{b:02x}"))
                         .collect();
 
                     let info = UuidInfo {
@@ -74,12 +74,12 @@ fn main() {
                         bytes_hex,
                     };
 
-                    println!("ℹ️  UUID情報: {}", uuid);
+                    println!("ℹ️  UUID情報: {uuid}");
                     println!("  バージョン: {}", info.version);
                     println!("  バリアント: {}", info.variant);
                     println!("  バイト列: {}", info.bytes_hex.join(" "));
                 }
-                Err(e) => eprintln!("❌ 無効なUUID: {}", e),
+                Err(e) => eprintln!("❌ 無効なUUID: {e}"),
             }
         }
     }
