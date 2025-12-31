@@ -1,5 +1,5 @@
 {
-  "buildCommand": "bash ./scripts/vercel-build.sh",
+  "buildCommand": "bash setup.sh",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
   "framework": "nextjs",
