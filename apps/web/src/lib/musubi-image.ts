@@ -14,7 +14,6 @@ const MIN_ROPES = 2;
 const MAX_ROPES = 3;
 const FIRST_ROPE_Y = 62;
 const ROPE_GAP = 96;
-const KNOTS_PER_ROPE = 4;
 const KNOT_GAP = 132;
 /** 描く紙の数の上限。これより多くても絵は変わらない。 */
 const MAX_KNOTS = 50;
@@ -61,12 +60,16 @@ function ropeY(rope: number, x: number, mess: number): number {
   return left + (right - left) * at + sag * (1 - (2 * at - 1) ** 2);
 }
 
-/** 縄に並べて結ぶ位置。縄の中央から左右へ広げ、埋まったら下の縄に移る。 */
+/** 縄の左から数えた、結ぶ場所の順番。中央は総合運の後ろに隠れるので、端から結ぶ。 */
+const SLOT_ORDER = [3, 0, 2, 1];
+const KNOTS_PER_ROPE = SLOT_ORDER.length;
+
+/** 縄に並べて結ぶ位置。埋まったら下の縄に移る。 */
 function onRope(index: number, { mess }: Scene): Point {
   const rope = Math.floor(index / KNOTS_PER_ROPE);
-  const order = index % KNOTS_PER_ROPE;
-  const side = order % 2 === 0 ? 1 : -1;
-  const x = CENTER + (0.5 + side * Math.ceil(order / 2)) * KNOT_GAP + jitter(index, 0) * (20 + 20 * mess);
+  const slot = SLOT_ORDER[index % KNOTS_PER_ROPE];
+  const x =
+    CENTER + (slot - (KNOTS_PER_ROPE - 1) / 2) * KNOT_GAP + jitter(index, 0) * (20 + 20 * mess);
   return { x, y: ropeY(rope, x, mess) };
 }
 

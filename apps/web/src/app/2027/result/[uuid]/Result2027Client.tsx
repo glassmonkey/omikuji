@@ -133,22 +133,16 @@ function OmikujiSlip({ uuid, fortune, musubi, isTying }: OmikujiSlipProps) {
       <div className="border border-torii">
         <SlipNumber uuid={uuid} />
 
-        {/* 結んだあとは、下に来る羊がひと言で隠れないように、下を空ける */}
-        <div
-          className={`relative text-center px-2 sm:px-4 pt-8 border-b-2 border-torii ${musubi > 0 ? "pb-20" : "pb-8"}`}
-        >
-          {musubi > 0 && <MusubiRack musubi={musubi} isTying={isTying} />}
+        {/* 下に来る羊がひと言で隠れないように、下を空ける */}
+        <div className="relative text-center px-2 sm:px-4 pt-8 pb-20 border-b-2 border-torii">
+          <MusubiRack musubi={musubi} isTying={isTying} />
           <h2
             className="relative inline-block font-mincho font-bold text-7xl md:text-8xl border-4 border-double border-torii px-10 py-5"
             style={{ color: text, background }}
           >
             {fortune.overall_level}
           </h2>
-          <p
-            className={`relative mt-6 mx-auto w-fit font-mincho text-lg md:text-xl leading-relaxed text-gray-900 ${
-              musubi > 0 ? "rounded bg-[#FFFDF5]/80 px-1 sm:px-4 py-1" : ""
-            }`}
-          >
+          <p className="relative mt-6 mx-auto w-fit rounded bg-[#FFFDF5]/80 px-1 sm:px-4 py-1 font-mincho text-lg md:text-xl leading-relaxed text-gray-900">
             {/* 言葉の途中で折り返さないように、文の区切りで折り返す */}
             {fortune.overall_message.split(/(?<=。)/).map((sentence) => (
               <span key={sentence} className="inline-block [text-wrap:balance]">

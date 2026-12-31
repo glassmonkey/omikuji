@@ -10,6 +10,8 @@ export const runtime = "nodejs";
 
 /** 本文の後ろに敷く、おみくじ掛けの絵の幅。紙の内側の幅に合わせる。 */
 const RACK_WIDTH = 1128;
+/** 文字の後ろに敷く紙の色。後ろの絵を透かしながら、文字を読めるようにする。 */
+const VEIL = "rgba(255, 253, 245, 0.66)";
 
 export async function GET(request: NextRequest, { params }: { params: { uuid: string } }) {
   const { uuid } = params;
@@ -22,8 +24,6 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
   // 本文の高さに収めるため、縄は2本までにする
   const rack = musubiImage(musubi, { maxRopes: 2 });
   const overall = LEVEL_COLORS[fortune.overall_level];
-  // 後ろの絵を透かしながら、文字を読めるようにする
-  const veil = musubi > 0 ? "rgba(255, 253, 245, 0.66)" : "transparent";
 
   return new ImageResponse(
     (
@@ -68,15 +68,13 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
               padding: "18px 36px",
             }}
           >
-            {musubi > 0 && (
-              // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-              <img
-                src={rack.src}
-                width={RACK_WIDTH}
-                height={(RACK_WIDTH * rack.height) / rack.width}
-                style={{ position: "absolute", left: 0, bottom: 0, opacity: 0.6 }}
-              />
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+            <img
+              src={rack.src}
+              width={RACK_WIDTH}
+              height={(RACK_WIDTH * rack.height) / rack.width}
+              style={{ position: "absolute", left: 0, bottom: 0, opacity: 0.6 }}
+            />
             <div
               style={{
                 width: 390,
@@ -95,7 +93,7 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                   fontSize: 28,
                   fontWeight: 700,
                   color: "#C62828",
-                  background: veil,
+                  background: VEIL,
                 }}
               >
                 ⛩️ UUID おみくじ 2027
@@ -126,7 +124,7 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                   fontSize: 30,
                   fontWeight: 700,
                   color: "#8B4513",
-                  background: veil,
+                  background: VEIL,
                 }}
               >
                 2027年 新春の運勢
@@ -142,7 +140,7 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                 margin: "-8px -18px -8px 20px",
                 padding: "8px 12px",
                 borderRadius: 12,
-                background: veil,
+                background: VEIL,
               }}
             >
               {fortune.categories.map(({ name, icon, level, message }) => (
