@@ -1,26 +1,22 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Footer from "@/components/Footer";
+import { getBaseUrl } from "@/lib/base-url";
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL 
-  ? process.env.NEXT_PUBLIC_BASE_URL
-  : process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
-  : "http://localhost:3000";
+const baseUrl = getBaseUrl();
+const description = "世界に一つの UUID で運だめし。2027年の運勢を一枚どうぞ。";
 
 export const metadata: Metadata = {
   title: "UUID おみくじ - UUID Omikuji",
-  description: "UUIDで運勢を占うジョークサイト。あなたのUUIDは今日どんな運勢？",
-  keywords: ["UUID", "おみくじ", "占い", "fortune", "joke"],
+  description,
+  keywords: ["UUID", "おみくじ", "占い", "fortune"],
   icons: {
     icon: '/icon',
     apple: '/apple-icon',
   },
   openGraph: {
     title: "UUID おみくじ - UUID Omikuji",
-    description: "UUIDで運勢を占うジョークサイト。あなたのUUIDは今日どんな運勢？",
+    description,
     url: baseUrl,
     siteName: "UUID おみくじ",
     locale: "ja_JP",
@@ -30,20 +26,20 @@ export const metadata: Metadata = {
         url: `${baseUrl}/api/og`,
         width: 1200,
         height: 630,
-        alt: "UUID おみくじ - UUIDで運勢を占うジョークサイト",
+        alt: "UUID おみくじ",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: "UUID おみくじ - UUID Omikuji",
-    description: "UUIDで運勢を占うジョークサイト。あなたのUUIDは今日どんな運勢？",
+    description,
     images: [
       {
         url: `${baseUrl}/api/og`,
         width: 1200,
         height: 630,
-        alt: "UUID おみくじ - UUIDで運勢を占うジョークサイト",
+        alt: "UUID おみくじ",
       },
     ],
   },

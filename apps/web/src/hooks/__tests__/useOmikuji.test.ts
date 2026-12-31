@@ -15,25 +15,25 @@ describe("Fortune Server - UUID validation and calculation", () => {
   it("無効なUUID（hoge）の場合、エラーが発生する", async () => {
     const invalidUuid = "hoge";
     expect(isValidUuid(invalidUuid)).toBe(false);
-    await expect(calculateFortune(invalidUuid)).rejects.toThrow("Invalid UUID format");
+    expect(() => calculateFortune(invalidUuid)).toThrow("Invalid UUID format");
   });
 
   it("無効なUUID（空文字）の場合、エラーが発生する", async () => {
     const invalidUuid = "";
     expect(isValidUuid(invalidUuid)).toBe(false);
-    await expect(calculateFortune(invalidUuid)).rejects.toThrow("Invalid UUID format");
+    expect(() => calculateFortune(invalidUuid)).toThrow("Invalid UUID format");
   });
 
   it("無効なUUID（数字のみ）の場合、エラーが発生する", async () => {
     const invalidUuid = "12345";
     expect(isValidUuid(invalidUuid)).toBe(false);
-    await expect(calculateFortune(invalidUuid)).rejects.toThrow("Invalid UUID format");
+    expect(() => calculateFortune(invalidUuid)).toThrow("Invalid UUID format");
   });
 
   it("UUID形式っぽいが不正な文字列の場合、エラーが発生する", async () => {
     const invalidUuid = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx";
     expect(isValidUuid(invalidUuid)).toBe(false);
-    await expect(calculateFortune(invalidUuid)).rejects.toThrow("Invalid UUID format");
+    expect(() => calculateFortune(invalidUuid)).toThrow("Invalid UUID format");
   });
 
   it("運勢スコアは数値である", async () => {

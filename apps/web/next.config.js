@@ -3,7 +3,7 @@ const nextConfig = {
   // 外部パッケージとしてWASMパッケージを扱う（Node.js Runtimeのみ）
   // Edge Runtimeではバンドルに含める必要があるため、条件付きで設定
   experimental: {
-    serverComponentsExternalPackages: ['uuid-omikuji-wasm'],
+    serverComponentsExternalPackages: ['uuid-omikuji-wasm', 'uuid-omikuji-wasm-2027'],
   },
   // WebAssemblyのサポート設定
   webpack: (config, { isServer, nextRuntime }) => {
@@ -24,6 +24,7 @@ const nextConfig = {
         config.externals.push({
           'uuid-omikuji-wasm': 'commonjs uuid-omikuji-wasm',
           'uuid-omikuji-wasm/node': 'commonjs uuid-omikuji-wasm/node',
+          'uuid-omikuji-wasm-2027/node': 'commonjs uuid-omikuji-wasm-2027/node',
         });
       }
       // Edge RuntimeではWASMパッケージをバンドルに含める

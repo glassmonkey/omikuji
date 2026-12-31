@@ -11,6 +11,8 @@ const config: Config = {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
+        torii: "#C62828",
+        wood: "#8B4513",
       },
     },
   },

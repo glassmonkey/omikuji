@@ -1,90 +1,50 @@
 "use client";
 
-import { Suspense } from "react";
-import { useOmikuji } from "@/hooks/useOmikuji";
+import SiteHeader from "@/components/SiteHeader";
+import SlipNumber from "@/components/SlipNumber";
+import { useDrawOmikuji } from "@/hooks/useDrawOmikuji";
+import { EMPTY_PAYLOAD } from "@/lib/share-payload";
 
-function OmikujiContent() {
-  const {
-    isLoading,
-    error,
-    generateUuid,
-  } = useOmikuji();
-
-
-  return (
-    <main className="min-h-screen p-4 md:p-8">
-      <div className="max-w-2xl mx-auto">
-        {/* ヘッダー部分 - 神社風 */}
-        <div className="text-center mb-8 relative">
-          {/* 鳥居の装飾 */}
-          <div className="text-6xl md:text-7xl mb-4 animate-sway">
-            ⛩️
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-shadow-japanese" style={{ color: '#C62828' }}>
-            UUID おみくじ
-          </h1>
-          <div className="inline-block bg-white/80 backdrop-blur-sm rounded-lg px-6 py-3 shadow-md mb-2">
-            <p className="text-gray-700 font-medium">
-              あなたのUUIDで今日の運勢を占います
-            </p>
-          </div>
-          <p className="text-xs text-gray-500 mt-2">
-            ※これは完全にジョークサイトです。真面目に受け取らないでください 😄
-          </p>
-        </div>
-
-        {/* おみくじを引く部分 - 御神籤箱風 */}
-        <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-xl p-6 md:p-8 mb-6 border-4" style={{ borderColor: '#8B4513' }}>
-          <div className="space-y-4">
-            {error && (
-              <div className="bg-red-50 border-2 border-red-400 text-red-800 px-4 py-3 rounded-lg text-sm font-medium">
-                {error}
-              </div>
-            )}
-
-            <button
-              onClick={generateUuid}
-              disabled={isLoading}
-              className="w-full bg-torii-gradient text-white py-4 px-6 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all transform hover:scale-105 active:scale-95"
-              style={{
-                textShadow: '2px 2px 4px rgba(0,0,0,0.3)',
-              }}
-            >
-              {isLoading ? "🎋 神託を受け取り中..." : "🎲 御神籤を引く"}
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-8 p-6 bg-amber-50/80 backdrop-blur border-4 rounded-xl" style={{ borderColor: '#D2691E' }}>
-          <h2 className="text-lg font-bold mb-2" style={{ color: '#8B4513' }}>
-            ⚠️ お断り
-          </h2>
-          <p className="text-sm text-gray-700 leading-relaxed">
-            この御神籤は完全に戯れ・楽しみの為に作られたものです。
-            UUID と運勢には一切の因果関係はございません。
-            人生の大事な決断に、この結果を用いることはお控えください。
-            この御神籤の利用によって生じたいかなる事についても、
-            作り手は責を負いません。
-          </p>
-        </div>
-
-      </div>
-    </main>
-  );
-}
+/** まだ引いていない UUID。x と y には、引いたときに値が入る（UUIDv4 の形）。 */
+const BLANK_UUID = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx";
 
 export default function Home() {
+  const { draw, isDrawing, error } = useDrawOmikuji();
+
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">読み込み中...</p>
+    <div className="p-4 md:p-8">
+      <div className="max-w-2xl mx-auto">
+        <SiteHeader lead="世界に一つの UUID で、新しい年の運だめし" />
+
+        <div className="bg-slip paper-shadow border-2 border-torii p-1.5 max-w-2xl mx-auto">
+          <div className="border border-torii text-center">
+            <SlipNumber uuid={BLANK_UUID} />
+            <div className="px-6 py-10">
+              <p className="font-mincho font-bold text-torii tracking-widest">2027年 新春</p>
+              <div className="text-7xl my-6" aria-hidden="true">
+                🐑
+              </div>
+              <p className="font-mincho text-lg leading-relaxed text-gray-800 mb-8">
+                筒を振って、一枚どうぞ。
+                <br />
+                気に入らなければ、結んでもう一枚。
+              </p>
+              <button
+                onClick={() => draw(EMPTY_PAYLOAD)}
+                disabled={isDrawing}
+                className="w-full max-w-md bg-torii-gradient text-white py-4 px-6 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-60"
+              >
+                {isDrawing ? "筒を振っています..." : "おみくじを引く"}
+              </button>
+              {error && (
+                <p className="mt-3 text-sm font-medium text-torii" role="alert">
+                  {error}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
-    }>
-      <OmikujiContent />
-    </Suspense>
+    </div>
   );
 }
-

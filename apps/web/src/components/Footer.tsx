@@ -38,6 +38,9 @@ export default function Footer() {
               glassmonkey
             </Link>
           </div>
+          <p>
+            結果は遊びです。大事なことはご自身でお決めください。
+          </p>
           <div className="text-gray-400 text-xs">
             © {new Date().getFullYear()} UUID おみくじ - Open Source Project
           </div>

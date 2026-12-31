@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
 import { useFortune } from "@/hooks/useOmikuji";
 
 type FortuneLevel = "大吉" | "中吉" | "吉" | "凶" | "大凶";
@@ -41,7 +41,7 @@ const fortunes: Record<FortuneLevel, { message: string; color: string; bgColor: 
     bgColor: "bg-gradient-to-br from-gray-300 via-slate-200 to-gray-300",
   },
   大凶: {
-    message: "今日は大人しくしていた方が良いかも...でもジョークですよ！",
+    message: "今日は大人しくしていた方が良いかも...",
     color: "text-gray-600",
     bgColor: "bg-gradient-to-br from-gray-400 via-gray-300 to-slate-400",
   },
@@ -110,22 +110,7 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
   return (
     <main className="min-h-screen p-4 md:p-8">
       <div className="max-w-2xl mx-auto">
-        <div className="text-center mb-8 relative">
-          <div className="text-6xl md:text-7xl mb-4 animate-sway">⛩️</div>
-          <Link href="/">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-shadow-japanese hover:opacity-80 transition-opacity cursor-pointer" style={{ color: '#C62828' }}>
-              UUID おみくじ
-            </h1>
-          </Link>
-          <div className="inline-block bg-white/80 backdrop-blur-sm rounded-lg px-6 py-3 shadow-md mb-2">
-            <p className="text-gray-700 font-medium">
-              あなたのUUIDで今日の運勢を占います
-            </p>
-          </div>
-          <p className="text-xs text-gray-500 mt-2">
-            ※これは完全にジョークサイトです。真面目に受け取らないでください 😄
-          </p>
-        </div>
+        <SiteHeader lead="あなたのUUIDで今日の運勢を占います" />
 
         <div className="space-y-6 animate-fade-in">
             {/* 新しいおみくじを引くボタン */}
@@ -235,20 +220,6 @@ export default function ResultClient({ uuid, serverFortune }: ResultClientProps)
               </div>
             </div>
           </div>
-
-        <div className="mt-8 p-6 bg-amber-50/80 backdrop-blur border-4 rounded-xl" style={{ borderColor: '#D2691E' }}>
-          <h2 className="text-lg font-bold mb-2" style={{ color: '#8B4513' }}>
-            ⚠️ お断り
-          </h2>
-          <p className="text-sm text-gray-700 leading-relaxed">
-            この御神籤は完全に戯れ・楽しみの為に作られたものです。
-            UUID と運勢には一切の因果関係はございません。
-            人生の大事な決断に、この結果を用いることはお控えください。
-            この御神籤の利用によって生じたいかなる事についても、
-            作り手は責を負いません。
-          </p>
-        </div>
-
       </div>
     </main>
   );
