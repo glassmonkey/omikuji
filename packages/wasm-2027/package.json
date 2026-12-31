@@ -1,0 +1,31 @@
+{
+  "name": "uuid-omikuji-wasm-2027",
+  "version": "1.0.0",
+  "description": "UUID omikuji, 2027 New Year edition, with WebAssembly",
+  "main": "./pkg/uuid_omikuji_wasm_2027.js",
+  "types": "./pkg/uuid_omikuji_wasm_2027.d.ts",
+  "exports": {
+    ".": {
+      "types": "./pkg/uuid_omikuji_wasm_2027.d.ts",
+      "import": "./pkg/uuid_omikuji_wasm_2027.js"
+    },
+    "./node": {
+      "types": "./pkg-node/uuid_omikuji_wasm_2027.d.ts",
+      "default": "./pkg-node/uuid_omikuji_wasm_2027.js"
+    }
+  },
+  "files": [
+    "pkg",
+    "pkg-node"
+  ],
+  "scripts": {
+    "build": "npm run build:web && npm run build:node",
+    "build:web": "wasm-pack build --target web --out-dir pkg && rm -f pkg/.gitignore",
+    "build:node": "wasm-pack build --target nodejs --out-dir pkg-node && rm -f pkg-node/.gitignore",
+    "test": "cargo test",
+    "lint": "cargo clippy --all-targets -- -D warnings",
+    "fmt": "cargo fmt",
+    "fmt:check": "cargo fmt -- --check"
+  },
+  "license": "MIT"
+}

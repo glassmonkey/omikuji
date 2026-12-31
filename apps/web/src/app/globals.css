@@ -76,6 +76,23 @@
     }
   }
 
+  /* おみくじの紙 */
+  .bg-slip {
+    background-color: #FFFDF5;
+  }
+
+  /* おみくじの文字 */
+  .font-mincho {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-sway,
+    .animate-fade-in {
+      animation: none;
+    }
+  }
+
   /* 揺れるアニメーション（紙垂のイメージ） */
   .animate-sway {
     animation: sway 3s ease-in-out infinite;

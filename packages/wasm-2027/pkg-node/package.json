@@ -1,0 +1,13 @@
+{
+  "name": "uuid-omikuji-wasm-2027",
+  "description": "UUID omikuji, 2027 New Year edition",
+  "version": "1.0.0",
+  "license": "MIT",
+  "files": [
+    "uuid_omikuji_wasm_2027_bg.wasm",
+    "uuid_omikuji_wasm_2027.js",
+    "uuid_omikuji_wasm_2027.d.ts"
+  ],
+  "main": "uuid_omikuji_wasm_2027.js",
+  "types": "uuid_omikuji_wasm_2027.d.ts"
+}

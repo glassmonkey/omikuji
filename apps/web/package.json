@@ -13,10 +13,12 @@
   },
   "dependencies": {
     "@vercel/og": "^0.6.2",
+    "lz-string": "^1.5.0",
     "next": "^14.2.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "uuid-omikuji-wasm": "workspace:*"
+    "uuid-omikuji-wasm": "workspace:*",
+    "uuid-omikuji-wasm-2027": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -33,5 +35,3 @@
     "vitest": "^1.2.0"
   }
 }
-
-

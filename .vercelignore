@@ -1,5 +1,6 @@
 # Rust build artifacts (target only, pkg is committed)
 packages/wasm/target/
+packages/wasm-2027/target/
 
 # Rust source files (only needed during build)
 **/*.rs.bk

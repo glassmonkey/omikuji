@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { calculateFortune, isValidUuid } from "@/lib/fortune-server";
+import { getBaseUrl } from "@/lib/base-url";
 import ResultClient from "./ResultClient";
 import { notFound } from "next/navigation";
 
@@ -16,7 +17,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!isValidUuid(uuid)) {
     return {
       title: "無効なUUID - UUID おみくじ",
-      description: "UUIDで運勢を占うジョークサイト",
     };
   }
 
@@ -25,16 +25,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // client=1パラメータがあってもOGPのために計算は実行
   const fortune = calculateFortune(uuid);
 
-  // ベースURLの生成（本番環境と開発環境を適切に処理）
-  // 優先順位: NEXT_PUBLIC_BASE_URL > VERCEL_PROJECT_PRODUCTION_URL > VERCEL_URL > localhost
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL 
-    ? process.env.NEXT_PUBLIC_BASE_URL
-    : process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "http://localhost:3000";
-
+  const baseUrl = getBaseUrl();
   const ogImageUrl = `${baseUrl}/api/og/${uuid}`;
   const resultUrl = `${baseUrl}/result/${uuid}`;
 
