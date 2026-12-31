@@ -1,17 +1,11 @@
 "use client";
 
 import SiteHeader from "@/components/SiteHeader";
-import SlipNumber from "@/components/SlipNumber";
 import { useDrawOmikuji } from "@/hooks/useDrawOmikuji";
-import { useShufflingUuid } from "@/hooks/useShufflingUuid";
 import { EMPTY_PAYLOAD } from "@/lib/share-payload";
 
-/** 引いた番号で止めて見せる時間（ミリ秒）。 */
-const HOLD_MS = 700;
-
 export default function Home() {
-  const { draw, drawnUuid, isDrawing, error } = useDrawOmikuji({ holdMs: HOLD_MS });
-  const uuid = useShufflingUuid(drawnUuid);
+  const { draw, isDrawing, error } = useDrawOmikuji();
 
   return (
     <div className="p-4 md:p-8">
@@ -20,10 +14,6 @@ export default function Home() {
 
         <div className="bg-slip paper-shadow border-2 border-torii p-1.5 max-w-2xl mx-auto">
           <div className="border border-torii text-center">
-            {/* 切り替わり続ける番号は、読み上げない */}
-            <div aria-hidden={!drawnUuid}>
-              <SlipNumber uuid={uuid} />
-            </div>
             <div className="px-6 py-10">
               <p className="font-mincho font-bold text-torii tracking-widest">2027年 新春</p>
               <div className="text-7xl my-6" aria-hidden="true">
@@ -39,7 +29,7 @@ export default function Home() {
                 disabled={isDrawing}
                 className="w-full max-w-md bg-torii-gradient text-white py-4 px-6 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-60"
               >
-                {isDrawing ? "この番号に決まりました" : "おみくじを引く"}
+                {isDrawing ? "筒を振っています..." : "おみくじを引く"}
               </button>
               {error && (
                 <p className="mt-3 text-sm font-medium text-torii" role="alert">
