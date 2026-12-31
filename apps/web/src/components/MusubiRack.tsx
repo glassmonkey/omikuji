@@ -8,8 +8,8 @@ interface MusubiRackProps {
 }
 
 /**
- * おみくじ掛け。親の要素いっぱいに、背景として薄く敷く。親は `relative` にする。
- * 結んでいる途中だけ濃くして、最後の1枚を結ぶ動きを見せる。
+ * おみくじ掛け。親の要素いっぱいに、背景として敷く。親は `relative` にする。
+ * 結んでいる途中は少し濃くして、最後の1枚を結ぶ動きを見せる。
  */
 export default function MusubiRack({ musubi, isTying }: MusubiRackProps) {
   const image = musubiImage(musubi, { isTying });
@@ -23,7 +23,7 @@ export default function MusubiRack({ musubi, isTying }: MusubiRackProps) {
       height={image.height}
       alt={`おみくじ掛け（${musubi}枚）`}
       className={`absolute inset-0 h-full w-full object-cover object-[70%_bottom] transition-opacity duration-300 ${
-        isTying ? "opacity-100" : "opacity-70"
+        isTying ? "opacity-100" : "opacity-90"
       }`}
     />
   );
