@@ -23,7 +23,7 @@ pub struct Fortune {
     pub overall_message: String,
     pub categories: Vec<CategoryFortune>,
     /// 総合運の割合（良い順）
-    pub rates: [Rate; 5],
+    pub rates: [Rate; 6],
 }
 
 /// UUID からおみくじの結果を決める。
@@ -49,6 +49,8 @@ pub fn draw(uuid: &str) -> Result<Fortune, uuid::Error> {
             let level = match random.below(4) {
                 0 => overall_level.better(),
                 1 => overall_level.worse(),
+                // 超吉は総合運だけの段なので、種類ごとの運勢はすべて大吉になる
+                _ if overall_level == Level::Legendary => Level::VeryGood,
                 _ => overall_level,
             };
             CategoryFortune {
@@ -144,6 +146,22 @@ mod tests {
                 "{uuid}"
             );
         }
+    }
+
+    #[test]
+    fn legendary_slip_has_only_very_good_categories() {
+        let legendary: Vec<Fortune> = uuids(2_000)
+            .map(|uuid| draw(&uuid).unwrap())
+            .filter(|fortune| fortune.overall_level == Level::Legendary)
+            .collect();
+
+        assert!(!legendary.is_empty());
+        assert!(
+            legendary
+                .iter()
+                .flat_map(|fortune| &fortune.categories)
+                .all(|category| category.level == Level::VeryGood)
+        );
     }
 
     #[test]

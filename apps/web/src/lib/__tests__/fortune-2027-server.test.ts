@@ -20,7 +20,8 @@ describe("drawFortune2027", () => {
         { name: "失せ物", icon: "🔍", level: "中吉", message: "家族が知っている" },
       ],
       rates: [
-        { level: "大吉", percent: 20 },
+        { level: "超吉", percent: 1 },
+        { level: "大吉", percent: 19 },
         { level: "中吉", percent: 25 },
         { level: "吉", percent: 35 },
         { level: "凶", percent: 15 },

@@ -3,6 +3,9 @@ use serde::{Deserialize, Serialize};
 /// 運勢の段。並びは良い順。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Level {
+    /// 総合運だけに出る、特別な段。
+    #[serde(rename = "超吉")]
+    Legendary,
     #[serde(rename = "大吉")]
     VeryGood,
     #[serde(rename = "中吉")]
@@ -23,10 +26,14 @@ pub struct Rate {
 }
 
 /// 総合運の割合（良い順、合計100）。1〜100の数からの判定も画面の表示も、この表だけを使う。
-pub const RATES: [Rate; 5] = [
+pub const RATES: [Rate; 6] = [
+    Rate {
+        level: Level::Legendary,
+        percent: 1,
+    },
     Rate {
         level: Level::VeryGood,
-        percent: 20,
+        percent: 19,
     },
     Rate {
         level: Level::Good,
@@ -60,21 +67,22 @@ impl Level {
         Self::VeryBad
     }
 
-    /// 1段良い段。大吉はそのまま。
+    /// 1段良い段。種類ごとの運勢に使うので、大吉を上限にする。
     #[must_use]
     pub const fn better(self) -> Self {
         match self {
-            Self::VeryGood | Self::Good => Self::VeryGood,
+            Self::Legendary | Self::VeryGood | Self::Good => Self::VeryGood,
             Self::Fair => Self::Good,
             Self::Bad => Self::Fair,
             Self::VeryBad => Self::Bad,
         }
     }
 
-    /// 1段悪い段。大凶はそのまま。
+    /// 1段悪い段。大凶はそのまま。超吉の1段下は大吉。
     #[must_use]
     pub const fn worse(self) -> Self {
         match self {
+            Self::Legendary => Self::VeryGood,
             Self::VeryGood => Self::Good,
             Self::Good => Self::Fair,
             Self::Fair => Self::Bad,
@@ -90,6 +98,7 @@ mod tests {
     #[test]
     fn rates_match_how_many_of_100_numbers_hit_each_level() {
         let got = [
+            Level::Legendary,
             Level::VeryGood,
             Level::Good,
             Level::Fair,
@@ -102,17 +111,18 @@ mod tests {
                 .count()
         });
 
-        assert_eq!(got, [20, 25, 35, 15, 5]);
-        assert_eq!(RATES.map(|rate| rate.percent), [20, 25, 35, 15, 5]);
+        assert_eq!(got, [1, 19, 25, 35, 15, 5]);
+        assert_eq!(RATES.map(|rate| rate.percent), [1, 19, 25, 35, 15, 5]);
     }
 
     #[test]
-    fn shifting_stays_within_the_five_levels() {
+    fn shifting_stays_between_very_good_and_very_bad() {
         let levels = RATES.map(|rate| rate.level);
 
         assert_eq!(
             levels.map(Level::better),
             [
+                Level::VeryGood,
                 Level::VeryGood,
                 Level::VeryGood,
                 Level::Good,
@@ -123,6 +133,7 @@ mod tests {
         assert_eq!(
             levels.map(Level::worse),
             [
+                Level::VeryGood,
                 Level::Good,
                 Level::Fair,
                 Level::Bad,

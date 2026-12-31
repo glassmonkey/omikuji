@@ -3,15 +3,23 @@ import type { NextRequest } from "next/server";
 import { isValidUuid } from "@/lib/fortune-server";
 import { drawFortune2027 } from "@/lib/fortune-2027-server";
 import { musubiImage } from "@/lib/musubi-image";
-import { LEVEL_COLORS } from "@/lib/omikuji-2027";
+import {
+  GAMING_GRADIENT,
+  GAMING_TEXT_SHADOW,
+  LEVEL_COLORS,
+  OVERALL_BACKGROUNDS,
+} from "@/lib/omikuji-2027";
 import { PAYLOAD_PARAM, decodePayload } from "@/lib/share-payload";
+import { sunriseImage } from "@/lib/sunrise-image";
 
 export const runtime = "nodejs";
 
 /** 本文の後ろに敷く、おみくじ掛けの絵の幅。紙の内側の幅に合わせる。 */
 const RACK_WIDTH = 1128;
 /** 文字の後ろに敷く紙の色。後ろの絵を透かしながら、文字を読めるようにする。 */
-const VEIL = "rgba(255, 253, 245, 0.66)";
+const VEIL = "rgba(255, 253, 245, 0.86)";
+/** 初日の出の絵の大きさ。日の中心は、左の欄にある総合運の中心に合わせる。 */
+const SUNRISE_FRAME = { width: RACK_WIDTH, height: 490, x: 215, y: 231, radius: 205 };
 
 export async function GET(request: NextRequest, { params }: { params: { uuid: string } }) {
   const { uuid } = params;
@@ -24,6 +32,7 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
   // 本文の高さに収めるため、縄は2本までにする
   const rack = musubiImage(musubi, { maxRopes: 2 });
   const overall = LEVEL_COLORS[fortune.overall_level];
+  const isLegendary = fortune.overall_level === "超吉";
 
   return new ImageResponse(
     (
@@ -32,7 +41,7 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
           width: "100%",
           height: "100%",
           display: "flex",
-          background: "#FAF7F0",
+          background: isLegendary ? GAMING_GRADIENT : "#FAF7F0",
           padding: 28,
         }}
       >
@@ -70,10 +79,17 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
           >
             {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
             <img
+              src={sunriseImage(fortune.overall_level, SUNRISE_FRAME)}
+              width={SUNRISE_FRAME.width}
+              height={SUNRISE_FRAME.height}
+              style={{ position: "absolute", left: 0, top: 0 }}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+            <img
               src={rack.src}
               width={RACK_WIDTH}
               height={(RACK_WIDTH * rack.height) / rack.width}
-              style={{ position: "absolute", left: 0, bottom: 0, opacity: 0.6 }}
+              style={{ position: "absolute", left: 0, bottom: 0, opacity: 0.85 }}
             />
             <div
               style={{
@@ -110,7 +126,10 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                     lineHeight: 1.1,
                     fontWeight: 700,
                     color: overall.text,
-                    background: overall.background,
+                    background: OVERALL_BACKGROUNDS[fortune.overall_level],
+                    border: isLegendary ? "4px solid #FFFFFF" : "4px solid #C62828",
+                    ...(isLegendary && { textShadow: GAMING_TEXT_SHADOW }),
+                    boxShadow: "0 0 40px rgba(255, 240, 160, 0.95)",
                   }}
                 >
                   {fortune.overall_level}
@@ -127,7 +146,7 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                   background: VEIL,
                 }}
               >
-                2027年 新春の運勢
+                {isLegendary ? "🎉 100人に1人の超吉" : "2027年 新春の運勢"}
               </div>
             </div>
 
@@ -158,8 +177,9 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                       marginRight: 18,
                       borderRadius: 6,
                       fontWeight: 700,
-                      color: LEVEL_COLORS[level].text,
-                      background: LEVEL_COLORS[level].background,
+                      color: isLegendary ? "#FFFFFF" : LEVEL_COLORS[level].text,
+                      background: isLegendary ? GAMING_GRADIENT : LEVEL_COLORS[level].background,
+                      ...(isLegendary && { textShadow: GAMING_TEXT_SHADOW }),
                     }}
                   >
                     {level}

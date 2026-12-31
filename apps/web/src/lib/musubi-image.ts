@@ -1,5 +1,8 @@
+import { jitter } from "@/lib/jitter";
+
 /**
  * おみくじ掛けの絵。結果の画面と OGP の画像で同じ絵を使うため、SVG の画像として作る。
+ * 後ろに初日の出の絵を敷くので、空は描かない。
  *
  * 結んだ数が増えるほど、縄がたるみ、紙の向きが乱れ、縄の外にまで結ばれていく。
  * 同じ数なら、いつも同じ絵になる。
@@ -33,14 +36,6 @@ interface Scene {
   height: number;
   /** 乱れ方（0〜1） */
   mess: number;
-}
-
-/** index と用途から決まる、-1〜1 のばらつき。 */
-function jitter(index: number, purpose: number): number {
-  let value = Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(purpose + 1, 0x85ebca6b);
-  value = Math.imul(value ^ (value >>> 15), 0x2c1b3c6d);
-  value = Math.imul(value ^ (value >>> 13), 0x297a2d39);
-  return ((value ^ (value >>> 16)) >>> 0) / 0x7fffffff - 1;
 }
 
 /** 縄の両端の高さと、中央のたるみ。 */
@@ -195,8 +190,7 @@ export function musubiImage(
   { isTying = false, maxRopes = MAX_ROPES }: MusubiImageOptions = {}
 ) {
   const ropes = Math.min(Math.max(Math.ceil(musubi / KNOTS_PER_ROPE), MIN_ROPES), maxRopes);
-  const extraHeight = (ropes - MIN_ROPES) * ROPE_GAP;
-  const height = BASE_HEIGHT + extraHeight;
+  const height = BASE_HEIGHT + (ropes - MIN_ROPES) * ROPE_GAP;
   const mess = Math.min(musubi / FULL_MESS, 1);
   const scene = { ropes, height, mess };
   const count = Math.min(musubi, MAX_KNOTS);
@@ -207,7 +201,6 @@ export function musubiImage(
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c9a4"/><stop offset=".6" stop-color="#fde8cc"/><stop offset="1" stop-color="#fff6e3"/></linearGradient>
 <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8622f"/><stop offset=".4" stop-color="#8b4a1f"/><stop offset="1" stop-color="#5f2f10"/></linearGradient>
 <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9443a"/><stop offset="1" stop-color="#97190f"/></linearGradient>
 <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe5cf"/><stop offset=".3" stop-color="#fffdf6"/><stop offset="1" stop-color="#f6eedb"/></linearGradient>
@@ -215,13 +208,6 @@ export function musubiImage(
 ${KNOT_DEFS}
 </defs>
 <style>.new{animation:tie .6s ease-out}@keyframes tie{from{opacity:0;transform:translateY(70px) rotate(-30deg)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.new{animation:none}}</style>
-<rect width="${WIDTH}" height="${height}" fill="url(#sky)"/>
-<g transform="translate(0 ${extraHeight + 20})">
-<circle cx="560" cy="130" r="54" fill="#ea5a43" opacity=".55"/>
-<path d="M0 280V232L120 196L235 128L262 138L286 126L400 200L520 226L720 206V280Z" fill="#a9b9c6" opacity=".6"/>
-<path d="M204 146L235 128L262 138L286 126L314 144L292 152L276 144L258 158L238 146L222 155Z" fill="#fff" opacity=".85"/>
-<path d="M0 280V256Q180 228 360 252T720 244V280Z" fill="#8fa58a" opacity=".55"/>
-</g>
 ${ropeLines}${post(20, 1.6 * mess, height)}${post(WIDTH - 46, -1.2 * mess, height)}
 <g transform="rotate(${(1.1 * mess).toFixed(2)} ${CENTER} 16)">
 <path d="M-20 5Q360 22 740 5V24Q360 38 -20 24Z" fill="url(#roof)"/>

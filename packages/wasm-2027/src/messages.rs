@@ -49,22 +49,26 @@ mod tests {
         assert_eq!((messages().categories.len(), names.len()), (17, 17));
     }
 
-    /// 段ごとの文言の数（重複を除く、良い順）。
-    fn distinct_counts(table: &HashMap<Level, Vec<String>>) -> [usize; 5] {
-        RATES.map(|rate| table[&rate.level].iter().collect::<HashSet<_>>().len())
+    /// 段ごとの文言の数（重複を除く、良い順）。文言のない段は0。
+    fn distinct_counts(table: &HashMap<Level, Vec<String>>) -> [usize; 6] {
+        RATES.map(|rate| {
+            table
+                .get(&rate.level)
+                .map_or(0, |messages| messages.iter().collect::<HashSet<_>>().len())
+        })
     }
 
     #[test]
     fn every_overall_level_has_4_distinct_messages() {
-        assert_eq!(distinct_counts(&messages().overall), [4; 5]);
+        assert_eq!(distinct_counts(&messages().overall), [4; 6]);
     }
 
     #[test]
-    fn every_category_level_has_10_distinct_messages() {
+    fn every_category_level_except_legendary_has_10_distinct_messages() {
         for category in &messages().categories {
             assert_eq!(
                 distinct_counts(&category.levels),
-                [10; 5],
+                [0, 10, 10, 10, 10, 10],
                 "{}",
                 category.name
             );
