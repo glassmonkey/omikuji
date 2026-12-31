@@ -22,6 +22,8 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
   // 本文の高さに収めるため、縄は2本までにする
   const rack = musubiImage(musubi, { maxRopes: 2 });
   const overall = LEVEL_COLORS[fortune.overall_level];
+  // 後ろの絵を透かしながら、文字を読めるようにする
+  const veil = musubi > 0 ? "rgba(255, 253, 245, 0.66)" : "transparent";
 
   return new ImageResponse(
     (
@@ -72,7 +74,7 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                 src={rack.src}
                 width={RACK_WIDTH}
                 height={(RACK_WIDTH * rack.height) / rack.width}
-                style={{ position: "absolute", left: 0, bottom: 0, opacity: 0.22 }}
+                style={{ position: "absolute", left: 0, bottom: 0, opacity: 0.6 }}
               />
             )}
             <div
@@ -83,10 +85,19 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                 alignItems: "center",
                 justifyContent: "space-between",
                 paddingRight: 32,
-                borderRight: "2px solid #E5B8B8",
               }}
             >
-              <div style={{ display: "flex", fontSize: 28, fontWeight: 700, color: "#C62828" }}>
+              <div
+                style={{
+                  display: "flex",
+                  padding: "2px 14px",
+                  borderRadius: 10,
+                  fontSize: 28,
+                  fontWeight: 700,
+                  color: "#C62828",
+                  background: veil,
+                }}
+              >
                 ⛩️ UUID おみくじ 2027
               </div>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -107,7 +118,17 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                   {fortune.overall_level}
                 </div>
               </div>
-              <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: "#8B4513" }}>
+              <div
+                style={{
+                  display: "flex",
+                  padding: "0 14px",
+                  borderRadius: 10,
+                  fontSize: 30,
+                  fontWeight: 700,
+                  color: "#8B4513",
+                  background: veil,
+                }}
+              >
                 2027年 新春の運勢
               </div>
             </div>
@@ -118,7 +139,10 @@ export async function GET(request: NextRequest, { params }: { params: { uuid: st
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                paddingLeft: 32,
+                margin: "-8px -18px -8px 20px",
+                padding: "8px 12px",
+                borderRadius: 12,
+                background: veil,
               }}
             >
               {fortune.categories.map(({ name, icon, level, message }) => (

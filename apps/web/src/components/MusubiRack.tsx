@@ -23,7 +23,7 @@ export default function MusubiRack({ musubi, isTying }: MusubiRackProps) {
       height={image.height}
       alt={`おみくじ掛け（${musubi}枚）`}
       className={`absolute inset-0 h-full w-full object-cover object-[70%_bottom] transition-opacity duration-300 ${
-        isTying ? "opacity-90" : "opacity-30"
+        isTying ? "opacity-100" : "opacity-70"
       }`}
     />
   );
